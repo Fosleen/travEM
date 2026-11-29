@@ -1,5 +1,6 @@
 import db from "../models/index.js";
 import { Op } from "sequelize";
+import { approvedArticleWhere } from "../utils/articleReviewVisibility.js";
 
 const DEFAULT_PROMO = {
   top_text: "Ideš na svoj prvi let?\nEvo što sve trebaš znati",
@@ -16,7 +17,9 @@ const getArticleScheduleInclude = () => ({
 
 const getPublicArticleWhere = (additionalWhere = {}) => ({
   ...additionalWhere,
+  is_deal_draft: false,
   [Op.and]: [
+    approvedArticleWhere(),
     ...(additionalWhere[Op.and] || []),
     {
       [Op.or]: [
@@ -56,7 +59,7 @@ class AirplaneTicketPromoService {
       const plainPromo = promo.toJSON();
       const featuredArticle = await this.getFeaturedArticle(
         plainPromo.article_id,
-        includeScheduled
+        includeScheduled,
       );
 
       return {
@@ -97,7 +100,7 @@ class AirplaneTicketPromoService {
           button_text,
           article_id: parsedArticleId,
         },
-        { transaction }
+        { transaction },
       );
 
       await transaction.commit();

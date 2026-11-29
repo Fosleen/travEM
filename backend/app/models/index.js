@@ -3,7 +3,10 @@ import { Sequelize } from "sequelize";
 import User from "./user.js";
 import ArticleType from "./articleType.js";
 import Article from "./article.js";
+import ArticlePoll from "./articlePoll.js";
+import DealFinder from "./dealFinder.js";
 import ArticleSchedule from "./articleSchedule.js";
+import ArticleReview from "./articleReview.js";
 import SectionImage from "./sectionImage.js";
 import Section from "./section.js";
 import GalleryImage from "./galleryImage.js";
@@ -25,7 +28,10 @@ import SectionIcon from "./sectionIcon.js";
 import VisaInfo from "./visaInfo.js";
 import sequelizeConnection from "../sequelize.js";
 import AirportCity from "./airportCity.js";
+import defineAirport from "./airport.js";
 import Subscriber from "./subscriber.js";
+import { defineNewsletterModels } from "./newsletter.js";
+import NewsletterWelcomeSettings from "./newsletterWelcomeSettings.js";
 import PlaceBestTimeToVisit from "./placeBestTimeToVisit.js";
 import PlaceBestTimeToVisitMonth from "./placeBestTimeToVisitMonth.js";
 import CountryBestTimeToVisit from "./countryBestTimeToVisit.js";
@@ -40,6 +46,7 @@ import AffiliatePartner from "./affiliatePartner.js";
 import ArticleAffiliateLink from "./articleAffiliateLink.js";
 import PopupContent from "./popupContent.js";
 import FooterPartner from "./footerPartner.js";
+import defineMyTravelMap from "./myTravelMap.js";
 import DomagoPartnerBanner from "./domagoPartnerBanner.js";
 import HoneymoonProgram from "./honeymoonProgram.js";
 import HoneymoonProgramImage from "./honeymoonProgramImage.js";
@@ -50,13 +57,29 @@ const db = {};
 
 db.sequelize = sequelizeConnection;
 db.models = {};
+db.models.Airport = defineAirport(sequelizeConnection, Sequelize.DataTypes);
 
 db.models.User = User(sequelizeConnection, Sequelize.DataTypes);
 db.models.ArticleType = ArticleType(sequelizeConnection, Sequelize.DataTypes);
 db.models.Article = Article(sequelizeConnection, Sequelize.DataTypes);
+db.articlePoll = ArticlePoll(sequelizeConnection, Sequelize.DataTypes);
+db.models.ArticleReview = ArticleReview(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
+db.models.Article.hasOne(db.models.ArticleReview, {
+  foreignKey: "article_id",
+  as: "review",
+  onDelete: "CASCADE",
+});
+db.models.ArticleReview.belongsTo(db.models.Article, {
+  foreignKey: "article_id",
+  as: "article",
+});
+db.dealFinder = DealFinder(sequelizeConnection, Sequelize.DataTypes);
 db.models.ArticleSchedule = ArticleSchedule(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.SectionImage = SectionImage(sequelizeConnection, Sequelize.DataTypes);
 db.models.SectionIcon = SectionIcon(sequelizeConnection, Sequelize.DataTypes);
@@ -68,11 +91,11 @@ db.models.Video = Video(sequelizeConnection, Sequelize.DataTypes);
 db.models.Specificity = Specificity(sequelizeConnection, Sequelize.DataTypes);
 db.models.SpecificityImage = SpecificityImage(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.SpecificityItem = SpecificityItem(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.Footer = Footer(sequelizeConnection, Sequelize.DataTypes);
 db.models.Homepage = Homepage(sequelizeConnection, Sequelize.DataTypes);
@@ -80,89 +103,110 @@ db.models.Color = Color(sequelizeConnection, Sequelize.DataTypes);
 db.models.Continent = Continent(sequelizeConnection, Sequelize.DataTypes);
 db.models.Characteristic = Characteristic(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.VisaInfo = VisaInfo(sequelizeConnection, Sequelize.DataTypes);
 db.models.CharacteristicIcon = CharacteristicIcon(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.ArticleSpecialType = ArticleSpecialType(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.AirportCity = AirportCity(sequelizeConnection, Sequelize.DataTypes);
 db.models.Subscriber = Subscriber(sequelizeConnection, Sequelize.DataTypes);
+Object.assign(
+  db.models,
+  defineNewsletterModels(sequelizeConnection, Sequelize.DataTypes),
+);
+db.models.NewsletterWelcomeSettings = NewsletterWelcomeSettings(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
 
 db.models.PlaceBestTimeToVisit = PlaceBestTimeToVisit(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.PlaceBestTimeToVisitMonth = PlaceBestTimeToVisitMonth(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.CountryBestTimeToVisit = CountryBestTimeToVisit(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.CountryBestTimeToVisitRegion = CountryBestTimeToVisitRegion(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.CountryBestTimeToVisitMonth = CountryBestTimeToVisitMonth(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.CountryLanguage = CountryLanguage(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 
 db.models.CountryLanguagePhrase = CountryLanguagePhrase(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.ArticleComment = ArticleComment(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.ArticleCommentLike = ArticleCommentLike(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.AirplaneTicketPromo = AirplaneTicketPromo(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.AffiliatePartner = AffiliatePartner(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
 db.models.ArticleAffiliateLink = ArticleAffiliateLink(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
-db.models.PopupContent = PopupContent(
-  sequelizeConnection,
-  Sequelize.DataTypes
-);
+db.models.PopupContent = PopupContent(sequelizeConnection, Sequelize.DataTypes);
 db.models.FooterPartner = FooterPartner(
   sequelizeConnection,
-  Sequelize.DataTypes
+  Sequelize.DataTypes,
 );
-db.models.DomagoPartnerBanner = DomagoPartnerBanner(sequelizeConnection, Sequelize.DataTypes);
-db.models.HoneymoonProgram = HoneymoonProgram(sequelizeConnection, Sequelize.DataTypes);
-db.models.HoneymoonProgramImage = HoneymoonProgramImage(sequelizeConnection, Sequelize.DataTypes);
-db.models.HoneymoonInquiry = HoneymoonInquiry(sequelizeConnection, Sequelize.DataTypes);
-db.models.HoneymoonSetting = HoneymoonSetting(sequelizeConnection, Sequelize.DataTypes);
+db.myTravelMap = defineMyTravelMap(sequelizeConnection, Sequelize.DataTypes);
+db.models.DomagoPartnerBanner = DomagoPartnerBanner(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
+db.models.HoneymoonProgram = HoneymoonProgram(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
+db.models.HoneymoonProgramImage = HoneymoonProgramImage(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
+db.models.HoneymoonInquiry = HoneymoonInquiry(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
+db.models.HoneymoonSetting = HoneymoonSetting(
+  sequelizeConnection,
+  Sequelize.DataTypes,
+);
 
 db.models.Article_ArticleSpecialType =
   article_articleSpecialType(sequelizeConnection);
@@ -208,7 +252,7 @@ db.models.CountryBestTimeToVisit.hasMany(
   {
     foreignKey: "country_best_time_to_visit_id",
     as: "regions",
-  }
+  },
 );
 
 db.models.CountryBestTimeToVisitRegion.belongsTo(
@@ -216,7 +260,7 @@ db.models.CountryBestTimeToVisitRegion.belongsTo(
   {
     foreignKey: "country_best_time_to_visit_id",
     as: "best_time_to_visit",
-  }
+  },
 );
 
 db.models.CountryBestTimeToVisitRegion.hasMany(
@@ -224,7 +268,7 @@ db.models.CountryBestTimeToVisitRegion.hasMany(
   {
     foreignKey: "country_best_time_to_visit_region_id",
     as: "months",
-  }
+  },
 );
 
 db.models.CountryBestTimeToVisitMonth.belongsTo(
@@ -232,7 +276,7 @@ db.models.CountryBestTimeToVisitMonth.belongsTo(
   {
     foreignKey: "country_best_time_to_visit_region_id",
     as: "region",
-  }
+  },
 );
 
 /**

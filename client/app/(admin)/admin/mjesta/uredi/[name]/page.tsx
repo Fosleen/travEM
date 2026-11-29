@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { PlacesData } from "@/common/types";
 import Button from "@/components/atoms/Button";
+import ClimateImport from "@/components/admin/organisms/ClimateImport";
 import "./EditPlace.scss";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import UnsavedChangesGuard, {
@@ -96,10 +97,10 @@ const EditPlace = () => {
             country_id: parseInt(values.place_country),
             map_icon: values.place_icon_url,
             latitude: parseFloat(
-              values.place_latitude.toString().replace(",", ".")
+              values.place_latitude.toString().replace(",", "."),
             ),
             longitude: parseFloat(
-              values.place_longitude.toString().replace(",", ".")
+              values.place_longitude.toString().replace(",", "."),
             ),
             main_image_url: mainPlaceImage,
             is_on_homepage_map: isOnMapChecked,
@@ -116,8 +117,8 @@ const EditPlace = () => {
             const removedVideoIds = place.videos.filter(
               (el) =>
                 !values.videos.some(
-                  (video: { id: number }) => video.id === el.id
-                )
+                  (video: { id: number }) => video.id === el.id,
+                ),
             );
 
             removedVideoIds.map(async (el) => await deleteVideo(el.id));
@@ -133,7 +134,7 @@ const EditPlace = () => {
                 el.video_url,
                 null,
                 place.id,
-                null
+                null,
               );
             }
 
@@ -497,6 +498,7 @@ const EditPlace = () => {
                   </div>
 
                   <div className="edit-place-best-time-table">
+                    <ClimateImport />
                     <div className="edit-place-best-time-row edit-place-best-time-row-head">
                       <div>Mjesec</div>
                       <div>Prosj. temp. °C</div>
@@ -584,10 +586,7 @@ const EditPlace = () => {
 
                                       <div
                                         onClick={() => {
-                                          deleteVideoField(
-                                            arrayHelpers,
-                                            index
-                                          );
+                                          deleteVideoField(arrayHelpers, index);
                                         }}
                                       >
                                         <Trash color="#AC2B2B" size={32} />
@@ -650,7 +649,8 @@ const EditPlace = () => {
                     type="button"
                     white
                     onClick={async () => {
-                      if (await confirmDiscardChanges()) navigateToPlaces(router);
+                      if (await confirmDiscardChanges())
+                        navigateToPlaces(router);
                     }}
                   >
                     Odustani

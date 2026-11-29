@@ -1,5 +1,6 @@
 import db from "../models/index.js";
 import { Op } from "sequelize";
+import { approvedArticleWhere } from "../utils/articleReviewVisibility.js";
 
 const getArticleScheduleInclude = () => ({
   model: db.models.ArticleSchedule,
@@ -7,6 +8,8 @@ const getArticleScheduleInclude = () => ({
 });
 
 const getPublicArticleWhere = () => ({
+  is_deal_draft: false,
+  [Op.and]: [approvedArticleWhere()],
   [Op.or]: [
     { "$article_schedule.id$": null },
     { "$article_schedule.publish_at$": null },
@@ -54,12 +57,14 @@ class HomepageService {
     videos_nmbr,
     distance_nmbr,
     banner_image_url,
-    button_url
+    button_url,
+    hero_image_crop,
   ) {
     try {
       await db.models.Homepage.update(
         {
           hero_image_url: hero_image_url,
+          hero_image_crop,
           banner_title: banner_title,
           banner_small_text: banner_small_text,
           banner_description: banner_description,
@@ -73,7 +78,7 @@ class HomepageService {
         {
           returning: true,
           where: { id: 1 }, // there will always be only one row in homepage table
-        }
+        },
       );
 
       const updatedHomepage = await db.models.Homepage.findByPk(1);

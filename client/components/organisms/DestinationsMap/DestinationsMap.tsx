@@ -14,6 +14,7 @@ import { FC } from "react";
 import { getVisitedCountries, getVisitedPlaces } from "../../../utils/map";
 import { DestinationsMapProps, PlacesData } from "../../../common/types.ts";
 import { getPlaces } from "../../../utils/places";
+import { toUrlSlug } from "@/utils/url";
 import Map, {
   Marker,
   NavigationControl,
@@ -63,8 +64,8 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
       });
       const matchingCountries = countries.filter((country) =>
         visitedCountries.some(
-          (visitedCountry) => visitedCountry.cro_name === country.cro_name
-        )
+          (visitedCountry) => visitedCountry.cro_name === country.cro_name,
+        ),
       );
       setMatchingCountries(matchingCountries);
     } catch (error) {
@@ -77,35 +78,46 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
   }, []);
 
   const onClick = useCallback(
-    async (event) => {
-      const map = mapRef.current.getMap();
-      const features = await map.queryRenderedFeatures(event.point, {
+    (event) => {
+      const map = mapRef.current?.getMap();
+      if (!map?.getLayer(layerId)) return;
+
+      const features = map.queryRenderedFeatures(event.point, {
         layers: [layerId],
       });
       if (features.length > 0) {
         const clickedCountryName = features[0].properties.name;
         const isCountryInList = matchingCountries.find(
-          (country) => country.eng_name === clickedCountryName
+          (country) => country.eng_name === clickedCountryName,
         );
         if (isCountryInList) {
-          router.push(`/destinacija/${isCountryInList.cro_name}`); // FIXED: Added parentheses
+          router.push(`/destinacija/${toUrlSlug(isCountryInList.cro_name)}`);
         } else {
           router.push("/nema-drzave");
         }
       }
     },
-    [matchingCountries, router] // FIXED: Added router to dependencies
+    [matchingCountries, router], // FIXED: Added router to dependencies
   );
 
-  const onHover = useCallback(async (event) => {
-    const map = mapRef.current.getMap();
-    const features = await map.queryRenderedFeatures(event.point, {
+  const onHover = useCallback((event) => {
+    const map = mapRef.current?.getMap();
+    if (!map?.getLayer(layerId)) {
+      setHoveredCountry(null);
+      setCursor("auto");
+      return;
+    }
+
+    const features = map.queryRenderedFeatures(event.point, {
       layers: [layerId],
     });
     if (features.length > 0) {
       const hovered = features[0].properties.name;
       setHoveredCountry(hovered);
       setCursor("pointer");
+    } else {
+      setHoveredCountry(null);
+      setCursor("auto");
     }
   }, []);
 
@@ -126,7 +138,7 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
           <Pin />
         </Marker>
       )),
-    [visitedPlaces]
+    [visitedPlaces],
   );
 
   return (
@@ -141,7 +153,7 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
           pitch: 0,
         }}
         mapStyle="mapbox://styles/mapbox/navigation-day-v1"
-        mapboxAccessToken="pk.eyJ1IjoidHJhdmVtIiwiYSI6ImNsdDc4dGR1dzBnbWYyam05cDlmbjNpMTAifQ.EkCtJKiZzE-Yux0ZmCpMhg"
+        mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}
         scrollZoom={false}
         onClick={onClick}
         onMouseMove={onHover}
@@ -195,14 +207,14 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
           >
             <div>
               <Link
-                href={`/destinacija/${popupInfo.country.name}/${popupInfo.name}`} // FIXED: Added curly braces
+                href={`/destinacija/${toUrlSlug(popupInfo.country.name)}/${toUrlSlug(popupInfo.name)}`}
                 target="_blank"
               >
                 {popupInfo["name"]}
               </Link>
             </div>
             <Link
-              href={`/destinacija/${popupInfo.country.name}/${popupInfo.name}`} // FIXED: Added curly braces
+              href={`/destinacija/${toUrlSlug(popupInfo.country.name)}/${toUrlSlug(popupInfo.name)}`}
             >
               <img
                 width="100%"

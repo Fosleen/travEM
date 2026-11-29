@@ -3,7 +3,7 @@
 import "./ArticleFragment.scss";
 import { FC, useMemo, useState } from "react";
 import { ArticleProps } from "../../../../common/types";
-import DOMPurify from "isomorphic-dompurify";
+import { sanitizeArticleHtml } from "@/utils/articleHtml.mjs";
 import Image from "next/image";
 import Lightbox from "yet-another-react-lightbox";
 import VisaInfo from "@/components/user/molecules/VisaInfo/VisaInfo";
@@ -36,7 +36,7 @@ const ArticleFragment: FC<ArticleProps> = ({
   const images = useMemo(
     () =>
       (section?.section_images || []).filter((image) => image?.url?.trim?.()),
-    [section?.section_images]
+    [section?.section_images],
   );
 
   const hasOne = images.length === 1;
@@ -52,10 +52,15 @@ const ArticleFragment: FC<ArticleProps> = ({
   const hasHtmlContent =
     typeof section?.text === "string" &&
     section.text.replace(/<[^>]*>/g, "").trim().length > 0;
+  const sectionText = section?.text;
+  const sanitizedHtml = useMemo(
+    () => (hasHtmlContent ? sanitizeArticleHtml(sectionText) : ""),
+    [hasHtmlContent, sectionText],
+  );
 
   const hasVideo = Boolean(article?.video?.url?.trim());
   const hasAffiliateLinks = Boolean(
-    article?.affiliate_links?.some((link) => link.is_enabled)
+    article?.affiliate_links?.some((link) => link.is_enabled),
   );
 
   const shouldRenderVisaInfo =
@@ -148,7 +153,7 @@ const ArticleFragment: FC<ArticleProps> = ({
       {hasHtmlContent && (
         <div
           className="article-html-content"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(section?.text) }}
+          dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
         />
       )}
 

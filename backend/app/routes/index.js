@@ -1,4 +1,6 @@
 import { Router } from "express";
+import climate from "./climateRoute.js";
+import dealFinder from "./dealFinderRoute.js";
 import homepage from "./homepageRoute.js";
 import footer from "./footerRoute.js";
 import articleType from "./articleTypeRoute.js";
@@ -22,7 +24,11 @@ import video from "./videoRoute.js";
 import affiliate from "./affiliateRoute.js";
 import airportCity from "./airportCityRoute.js";
 import { verifyToken } from "../middleware/jwt_verify.js";
+import { dashboardAccess } from "../middleware/dashboardAccess.js";
+import { requireAdmin } from "../middleware/articleAccess.js";
+import { listUsers, addUser } from "../controllers/userController.js";
 import subscriber from "./subscriberRoute.js";
+import newsletter from "./newsletterRoute.js";
 import placeBestTimeToVisit from "./placeBestTimeToVisitRoute.js";
 import countryBestTimeToVisit from "./countryBestTimeToVisitRoute.js";
 import countryLanguage from "./countryLanguageRoute.js";
@@ -30,10 +36,23 @@ import articleComment from "./articleCommentRoute.js";
 import airplaneTicketPromo from "./airplaneTicketPromoRoute.js";
 import popupContent from "./popupContentRoute.js";
 import footerPartner from "./footerPartnerRoute.js";
+import myTravelMap from "./myTravelMapRoute.js";
 import domagoPartnerBanner from "./domagoPartnerBannerRoute.js";
 import honeymoon from "./honeymoonRoute.js";
 
 const router = new Router();
+router.use(dashboardAccess);
+router.get("/me", verifyToken, (req, res) =>
+  res.json({
+    id: req.user.id,
+    username: req.user.username,
+    is_admin: Number(req.user.is_admin),
+  }),
+);
+router.get("/users", verifyToken, requireAdmin, listUsers);
+router.post("/users", verifyToken, requireAdmin, addUser);
+router.use("/admin/deal-finder", dealFinder);
+router.use("/admin/climate", climate);
 
 router.use("/homepage", homepage);
 router.use("/footer", footer);
@@ -53,7 +72,7 @@ router.use("/characteristic-icons", characteristicIcon);
 router.use("/specificity-items", specificityItem);
 router.use("/specificity-images", specificityImage);
 
-router.use("/register", verifyToken, register);
+router.use("/register", verifyToken, requireAdmin, register);
 router.use("/login", login);
 router.use("/places", place);
 router.use("/countries", country);
@@ -62,8 +81,10 @@ router.use("/videos", video);
 router.use("/affiliates", affiliate);
 router.use("/airport-cities", airportCity);
 router.use("/subscribers", subscriber);
+router.use("/admin/newsletters", newsletter);
 router.use("/popup-content", popupContent);
 router.use("/footer-partners", footerPartner);
+router.use("/my-travel-map", myTravelMap);
 router.use("/domago-partner-banner", domagoPartnerBanner);
 router.use("/honeymoon", honeymoon);
 

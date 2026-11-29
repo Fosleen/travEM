@@ -1,3 +1,8 @@
+import {
+  EXTERNAL_COMMENT_LINK_REASON,
+  getCommentLinks,
+} from "./commentLinks.js";
+
 const normalizeText = (value = "") =>
   value
     .toString()
@@ -51,10 +56,7 @@ const strongProfanityPatterns = [
   /\b(kuja|kurva|kurvo|drolja|droljo)\b/i,
 ];
 
-const spamPatterns = [
-  /\b(crypto|casino|viagra|betting|free money)\b/i,
-  /(https?:\/\/|www\.)/i,
-];
+const spamPatterns = [/\b(crypto|casino|viagra|betting|free money)\b/i];
 
 const hasRepeatedNoise = (text) => /(.)\1{8,}/.test(text);
 
@@ -73,7 +75,7 @@ const looksGenerated = (value, minimumLength = 14) => {
 };
 
 const hasSuspiciousEmail = (email = "") => {
-  const [localPart = "", domain = ""] = email.toLowerCase().split("@");
+  const [localPart = "", domain = ""] = (email || "").toLowerCase().split("@");
   const normalizedDomain = normalizeText(domain).replace(/\s/g, "");
   const abusiveDomain = /(jeb|fuck|spam|trash|fake)/i.test(normalizedDomain);
   const randomLocalPart =
@@ -96,8 +98,21 @@ export const isReservedUsername = (username) => {
   });
 };
 
+const hasRandomCase = (value = "") => {
+  const text = value.trim();
+  if (!/^[a-zA-Z]{14,}$/.test(text)) return false;
+  const transitions = [...text.slice(1)].filter(
+    (letter, index) =>
+      (letter === letter.toUpperCase()) !==
+      (text[index] === text[index].toUpperCase()),
+  ).length;
+  return transitions >= 6;
+};
+
+export const isObviousCommentSpam = ({ username = "", body = "" }) =>
+  hasRandomCase(username) && (hasRandomCase(body) || looksGenerated(body));
+
 export const moderateComment = ({ username, email, body }) => {
-  const normalizedBody = normalizeText(body);
   const rejectPatterns = getConfiguredPatterns("COMMENT_REJECT_PATTERNS");
   const pendingPatterns = getConfiguredPatterns("COMMENT_PENDING_PATTERNS");
 
@@ -115,6 +130,14 @@ export const moderateComment = ({ username, email, body }) => {
     };
   }
 
+  const links = getCommentLinks(body);
+  if (links.some((link) => !link.internal)) {
+    return {
+      status: "pending",
+      reason: EXTERNAL_COMMENT_LINK_REASON,
+    };
+  }
+
   if (pendingPatterns.some((pattern) => pattern.test(body))) {
     return {
       status: "pending",
@@ -122,16 +145,13 @@ export const moderateComment = ({ username, email, body }) => {
     };
   }
 
-  const linkMatches = body.match(/https?:\/\/|www\./gi) || [];
+  const commentText = links.reduceRight(
+    (text, { start, end }) => text.slice(0, start) + " " + text.slice(end),
+    body,
+  );
+  const normalizedBody = normalizeText(commentText);
 
-  if (linkMatches.length >= 2) {
-    return {
-      status: "pending",
-      reason: "Više poveznica",
-    };
-  }
-
-  if (spamPatterns.some((pattern) => pattern.test(body))) {
+  if (spamPatterns.some((pattern) => pattern.test(commentText))) {
     return {
       status: "pending",
       reason: "Mogući spam",
@@ -154,7 +174,7 @@ export const moderateComment = ({ username, email, body }) => {
     };
   }
 
-  if (hasRepeatedNoise(body)) {
+  if (hasRepeatedNoise(commentText)) {
     return {
       status: "pending",
       reason: "Ponavljanje znakova",
@@ -168,7 +188,11 @@ export const moderateComment = ({ username, email, body }) => {
     };
   }
 
-  if (looksGenerated(body)) {
+  if (
+    looksGenerated(commentText) ||
+    hasRandomCase(commentText) ||
+    hasRandomCase(username)
+  ) {
     return {
       status: "pending",
       reason: "Mogući nasumično generiran sadržaj",

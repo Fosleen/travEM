@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import { apiUrl } from "@/utils/api";
+import { splitClimateNote } from "@/utils/climate";
+import ClimateSource from "@/components/user/atoms/ClimateSource";
 import {
   ICON,
   MONTH_LABEL,
@@ -55,7 +57,7 @@ export default function BestTimeToVisitPlace({
   placeNameDative,
 }: Props) {
   const [placeClimate, setPlaceClimate] = useState<ApiBestTimePlace | null>(
-    null
+    null,
   );
   const [activeMonthKey, setActiveMonthKey] = useState<MonthKey | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,7 +73,7 @@ export default function BestTimeToVisitPlace({
           `${apiUrl}/place-best-time-to-visit/place/${placeId}`,
           {
             cache: "no-store",
-          }
+          },
         );
 
         if (!response.ok) {
@@ -131,11 +133,12 @@ export default function BestTimeToVisitPlace({
     placeClimate.place?.name ||
     "";
 
-  const noteParts = placeClimate.note ? splitNote(placeClimate.note) : null;
+  const climateNote = splitClimateNote(placeClimate.note);
+  const noteParts = climateNote.note ? splitNote(climateNote.note) : null;
 
   const handleMonthKeyDown = (
     event: KeyboardEvent<HTMLDivElement>,
-    month: MonthKey
+    month: MonthKey,
   ) => {
     if (event.key !== "Enter" && event.key !== " ") return;
 
@@ -198,7 +201,7 @@ export default function BestTimeToVisitPlace({
             tabIndex={0}
             onClick={() =>
               setActiveMonthKey((current) =>
-                current === m.month ? null : m.month
+                current === m.month ? null : m.month,
               )
             }
             onKeyDown={(event) => handleMonthKeyDown(event, m.month)}
@@ -224,6 +227,7 @@ export default function BestTimeToVisitPlace({
           </div>
         ))}
       </div>
+      <ClimateSource />
     </section>
   );
 }

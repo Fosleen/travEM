@@ -3,6 +3,7 @@ export default (sequelize, DataTypes) => {
     "subscriber",
     {
       email: { type: DataTypes.STRING(200), allowNull: false, unique: true },
+      signup_source: { type: DataTypes.STRING(32), allowNull: true },
       created_at: {
         type: DataTypes.DATE,
         allowNull: false,
@@ -13,7 +14,7 @@ export default (sequelize, DataTypes) => {
       underscored: true,
       timestamps: false,
       freezeTableName: true,
-    }
+    },
   );
 
   return Subscriber;

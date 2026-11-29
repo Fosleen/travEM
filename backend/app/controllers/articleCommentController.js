@@ -13,10 +13,15 @@ class ArticleCommentController {
 
   async addComment(req, res) {
     try {
-      const result = await service.addPublicComment(req.params.articleId, req.body);
+      const result = await service.addPublicComment(
+        req.params.articleId,
+        req.body,
+      );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(201).json(result);
@@ -31,11 +36,13 @@ class ArticleCommentController {
       const result = await service.addPublicComment(
         req.params.articleId,
         req.body,
-        req.params.commentId
+        req.params.commentId,
       );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(201).json(result);
@@ -45,22 +52,24 @@ class ArticleCommentController {
     }
   }
 
-  async addAdminReply(req, res) {
+  async addAdminComment(req, res) {
     try {
-      const result = await service.addAdminReply(
+      const result = await service.addAdminComment(
         req.params.articleId,
-        req.params.commentId,
+        req.params.commentId ?? null,
         req.body.body,
-        req.user?.id
+        req.user?.id,
       );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(201).json(result);
     } catch (error) {
-      console.error("Error adding admin reply:", error);
+      console.error("Error adding admin comment:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   }
@@ -70,7 +79,9 @@ class ArticleCommentController {
       const comments = await service.getPendingComments(req.user?.id);
 
       if (comments.error) {
-        return res.status(comments.statusCode || 400).json({ error: comments.error });
+        return res
+          .status(comments.statusCode || 400)
+          .json({ error: comments.error });
       }
 
       res.status(200).json(comments);
@@ -85,7 +96,9 @@ class ArticleCommentController {
       const comments = await service.getAdminComments(req.user?.id);
 
       if (comments.error) {
-        return res.status(comments.statusCode || 400).json({ error: comments.error });
+        return res
+          .status(comments.statusCode || 400)
+          .json({ error: comments.error });
       }
 
       res.status(200).json(comments);
@@ -100,11 +113,13 @@ class ArticleCommentController {
       const result = await service.setCommentStatus(
         req.params.commentId,
         req.body.status,
-        req.user?.id
+        req.user?.id,
       );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(200).json(result);
@@ -116,10 +131,15 @@ class ArticleCommentController {
 
   async deleteComment(req, res) {
     try {
-      const result = await service.deleteComment(req.params.commentId, req.user?.id);
+      const result = await service.deleteComment(
+        req.params.commentId,
+        req.user?.id,
+      );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(200).json(result);
@@ -133,11 +153,13 @@ class ArticleCommentController {
     try {
       const result = await service.dismissComment(
         req.params.commentId,
-        req.user?.id
+        req.user?.id,
       );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(200).json(result);
@@ -151,11 +173,13 @@ class ArticleCommentController {
     try {
       const result = await service.likeComment(
         req.params.commentId,
-        req.body.visitorId
+        req.body.visitorId,
       );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(200).json(result);
@@ -169,11 +193,13 @@ class ArticleCommentController {
     try {
       const result = await service.unlikeComment(
         req.params.commentId,
-        req.body.visitorId
+        req.body.visitorId,
       );
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(200).json(result);
@@ -188,7 +214,9 @@ class ArticleCommentController {
       const result = await service.unsubscribe(req.query.token);
 
       if (result.error) {
-        return res.status(result.statusCode || 400).json({ error: result.error });
+        return res
+          .status(result.statusCode || 400)
+          .json({ error: result.error });
       }
 
       res.status(200).json(result);

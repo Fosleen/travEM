@@ -31,7 +31,7 @@ const SearchResults = ({
   const currentSearchQuery = searchParams.get("naslov") || initialSearchQuery;
   const currentPage = parseInt(
     searchParams.get("page") || String(initialPage),
-    10
+    10,
   );
 
   const handlePageChange = (newPage: number) => {
@@ -55,7 +55,7 @@ const SearchResults = ({
       )}
       {currentSearchQuery && articles?.length === 0 && (
         <div className="search-results-empty">
-          Ne postoji niti jedan članak s tim nazivom.
+          Nema rezultata za uneseni pojam.
         </div>
       )}
       {articles && articles.length > 0 && (

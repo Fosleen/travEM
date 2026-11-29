@@ -11,7 +11,7 @@ export async function getSubscribers(
   page = 1,
   pageSize = 12,
   noCache: boolean = false,
-  search = ""
+  search = "",
 ) {
   try {
     const token = getToken();
@@ -25,15 +25,12 @@ export async function getSubscribers(
       query.set("search", search.trim());
     }
 
-    const response = await fetch(
-      `${apiUrl}/subscribers?${query.toString()}`,
-      {
-        headers: {
-          Accept: "application/json",
-          Authorization: token ? `Bearer ${token}` : "",
-        },
-      }
-    );
+    const response = await fetch(`${apiUrl}/subscribers?${query.toString()}`, {
+      headers: {
+        Accept: "application/json",
+        Authorization: token ? `Bearer ${token}` : "",
+      },
+    });
 
     if (!response.ok) {
       const data = await response.json();
@@ -58,7 +55,7 @@ export async function getSubscribersStats() {
           Accept: "application/json",
           Authorization: token ? `Bearer ${token}` : "",
         },
-      }
+      },
     );
 
     if (!response.ok) {
@@ -97,12 +94,18 @@ export async function getSubscribersWithoutPagination() {
   }
 }
 
+const pendingNewsletterKeys = new Map<string, string>();
+
 export async function sendNewsletterToSubscribers(
   subscribers: Array<any>,
-  article: any
+  article: any,
 ) {
   try {
     const token = getToken();
+    const articleKey = String(article.id || article.article_id);
+    const requestKey =
+      pendingNewsletterKeys.get(articleKey) || crypto.randomUUID();
+    pendingNewsletterKeys.set(articleKey, requestKey);
     const response = await fetch(`${apiUrl}/subscribers/send-newsletter`, {
       method: "POST",
       headers: {
@@ -110,7 +113,11 @@ export async function sendNewsletterToSubscribers(
         Accept: "application/json",
         Authorization: token ? `Bearer ${token}` : "",
       },
-      body: JSON.stringify({ subscribers, article }),
+      body: JSON.stringify({
+        subscribers,
+        article,
+        newsletter_request_key: requestKey,
+      }),
     });
 
     if (!response.ok) {
@@ -119,7 +126,7 @@ export async function sendNewsletterToSubscribers(
     }
 
     const data = await response.json();
-    console.log("Newsletter sending started", data);
+    pendingNewsletterKeys.delete(articleKey);
     return data;
   } catch (error) {
     console.error("Error starting newsletter:", error);
@@ -127,7 +134,13 @@ export async function sendNewsletterToSubscribers(
   }
 }
 
-export async function addSubscriber(email: string) {
+export type NewsletterSignupSource =
+  "footer" | "popup" | "article_banner" | "flight_page";
+
+export async function addSubscriber(
+  email: string,
+  source?: NewsletterSignupSource,
+) {
   try {
     const response = await fetch(`${apiUrl}/subscribers`, {
       method: "POST",
@@ -135,7 +148,7 @@ export async function addSubscriber(email: string) {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, source }),
     });
 
     if (!response.ok) {
@@ -180,14 +193,14 @@ export async function unsubscribeUser(token: string) {
   try {
     const response = await fetch(
       `${apiUrl}/subscribers/unsubscribe?userToken=${encodeURIComponent(
-        token
+        token,
       )}`,
       {
         method: "GET",
         headers: {
           Accept: "application/json",
         },
-      }
+      },
     );
 
     if (!response.ok) {

@@ -49,6 +49,7 @@ const ArticleNewsletterCallToAction = () => {
               onClick={() =>
                 handleSubscriptionClick({
                   email,
+                  source: "article_banner",
                   setEmail,
                   setAnimateTrigger,
                   successMessage:

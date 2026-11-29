@@ -3,6 +3,7 @@
 "use client";
 
 import Button from "@/components/atoms/Button";
+import ClimateImport from "@/components/admin/organisms/ClimateImport";
 import "./AddPlace.scss";
 import { CountriesData } from "@/common/types";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -92,7 +93,7 @@ const AddPlace = () => {
             values.name_dative,
             values.name_accusative,
             values.name_locative,
-            buildBestTimeToVisitPayload(values)
+            buildBestTimeToVisitPayload(values),
           );
 
           console.log(placeResponse);
@@ -362,6 +363,7 @@ const AddPlace = () => {
                   </div>
 
                   <div className="add-place-best-time-table">
+                    <ClimateImport />
                     <div className="add-place-best-time-row add-place-best-time-row-head">
                       <div>Mjesec</div>
                       <div>Prosj. temp. °C</div>
@@ -448,10 +450,7 @@ const AddPlace = () => {
                                       />
                                       <div
                                         onClick={() => {
-                                          deleteVideoField(
-                                            arrayHelpers,
-                                            index
-                                          );
+                                          deleteVideoField(arrayHelpers, index);
                                         }}
                                       >
                                         <Trash color="#AC2B2B" size={32} />
@@ -512,7 +511,8 @@ const AddPlace = () => {
                     type="button"
                     white
                     onClick={async () => {
-                      if (await confirmDiscardChanges()) navigateToPlaces(router);
+                      if (await confirmDiscardChanges())
+                        navigateToPlaces(router);
                     }}
                   >
                     Odustani

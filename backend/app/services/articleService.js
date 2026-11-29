@@ -1,17 +1,33 @@
 import db from "../models/index.js";
 import { Op, Sequelize } from "sequelize";
 import { createUniqueArticleSlug } from "../utils/articleSlug.js";
+import { approvedArticleWhere } from "../utils/articleReviewVisibility.js";
+import {
+  rankArticleSearchResults,
+  TOP_COUNTRY_ARTICLE_TYPE_ID,
+} from "./articleSearch.js";
 
 let affiliateTablesAvailable = true;
 const DOMAGO_SPECIAL_TYPE = "domago_partner";
 
 const setDomagoPartnerState = async (articleId, enabled, transaction) => {
-  let specialType = await db.models.ArticleSpecialType.findOne({ where: { name: DOMAGO_SPECIAL_TYPE }, transaction });
+  let specialType = await db.models.ArticleSpecialType.findOne({
+    where: { name: DOMAGO_SPECIAL_TYPE },
+    transaction,
+  });
   if (!specialType && !parseBooleanValue(enabled)) return;
-  if (!specialType) specialType = await db.models.ArticleSpecialType.create({ name: DOMAGO_SPECIAL_TYPE }, { transaction });
+  if (!specialType)
+    specialType = await db.models.ArticleSpecialType.create(
+      { name: DOMAGO_SPECIAL_TYPE },
+      { transaction },
+    );
   const where = { articleId, articleSpecialTypeId: specialType.id };
   if (parseBooleanValue(enabled)) {
-    await db.models.Article_ArticleSpecialType.findOrCreate({ where, defaults: where, transaction });
+    await db.models.Article_ArticleSpecialType.findOrCreate({
+      where,
+      defaults: where,
+      transaction,
+    });
   } else {
     await db.models.Article_ArticleSpecialType.destroy({ where, transaction });
   }
@@ -40,7 +56,7 @@ const isTipsArticleType = async (articleTypeId, transaction = null) => {
     normalizedArticleTypeId,
     {
       transaction,
-    }
+    },
   );
 
   return parseBooleanValue(articleType?.isTipsType);
@@ -61,14 +77,16 @@ const normalizeNullableId = (value) => {
   return parsedValue;
 };
 
-const getArticleScheduleInclude = () => ({
+export const getArticleScheduleInclude = () => ({
   model: db.models.ArticleSchedule,
   required: false,
 });
 
-const getPublicArticleWhere = (additionalWhere = {}) => ({
+export const getPublicArticleWhere = (additionalWhere = {}) => ({
   ...additionalWhere,
+  is_deal_draft: false,
   [Op.and]: [
+    approvedArticleWhere(),
     ...(additionalWhere[Op.and] || []),
     {
       [Op.or]: [
@@ -83,7 +101,7 @@ const getPublicArticleWhere = (additionalWhere = {}) => ({
 const hasSchedulePayload = (
   publish_at,
   publish_timezone,
-  notify_subscribers_on_publish
+  notify_subscribers_on_publish,
 ) => {
   return (
     publish_at !== undefined ||
@@ -96,13 +114,13 @@ const normalizeSchedulePayload = (
   articleId,
   publish_at,
   publish_timezone,
-  notify_subscribers_on_publish
+  notify_subscribers_on_publish,
 ) => ({
   articleId,
   publish_at: publish_at || null,
   publish_timezone: publish_timezone || "Europe/Zagreb",
   notify_subscribers_on_publish: parseBooleanValue(
-    notify_subscribers_on_publish
+    notify_subscribers_on_publish,
   ),
   newsletter_sent_at: null,
   newsletter_send_started_at: null,
@@ -112,10 +130,31 @@ const normalizeSchedulePayload = (
 });
 
 class ArticleService {
+  async getReadMoreGuides() {
+    return db.models.Article.findAll({
+      attributes: ["id", "title", "slug", "metatags"],
+      where: getPublicArticleWhere({ articleTypeId: 1 }),
+      include: [
+        { ...getArticleScheduleInclude(), attributes: [] },
+        {
+          model: db.models.Place,
+          attributes: [
+            "name",
+            "name_genitive",
+            "name_dative",
+            "name_accusative",
+            "name_locative",
+          ],
+        },
+        { model: db.models.Country, attributes: ["name"] },
+      ],
+      order: [["id", "ASC"]],
+    });
+  }
   async resetOtherTipsFeaturedArticles(
     articleTypeId,
     currentArticleId,
-    transaction
+    transaction,
   ) {
     if (!(await isTipsArticleType(articleTypeId, transaction))) {
       return;
@@ -138,22 +177,32 @@ class ArticleService {
       {
         where,
         transaction,
-      }
+      },
     );
   }
 
-  async getArticles(page, pageSize, articleType, includeScheduled = false) {
+  async getArticles(
+    page,
+    pageSize,
+    articleType,
+    includeScheduled = false,
+    ownerId = null,
+  ) {
     const limit = pageSize;
     const offset = (page - 1) * pageSize;
     const optionalArticleTypeWhere = articleType
       ? { articleTypeId: articleType }
       : {};
+    if (ownerId) optionalArticleTypeWhere.userId = ownerId;
 
     try {
       const articles = await db.models.Article.findAndCountAll({
         limit: limit,
         offset: offset,
         include: [
+          ...(includeScheduled
+            ? [{ model: db.models.ArticleReview, as: "review" }]
+            : []),
           {
             model: db.models.ArticleType,
           },
@@ -255,6 +304,7 @@ class ArticleService {
     const include = [
       {
         model: db.models.User,
+        attributes: ["id", "username", "first_name", "last_name", "is_admin"],
       },
       {
         model: db.models.GalleryImage,
@@ -273,15 +323,16 @@ class ArticleService {
         model: db.models.ArticleType,
       },
       getArticleScheduleInclude(),
+      ...(includeScheduled
+        ? [{ model: db.models.ArticleReview, as: "review" }]
+        : []),
       {
         model: db.models.ArticleAffiliateLink,
         as: "affiliate_links",
         separate: true,
         ...(includeScheduled ? {} : { where: { is_enabled: true } }),
         order: [["sort_order", "ASC"]],
-        include: [
-          { model: db.models.AffiliatePartner, as: "partner" },
-        ],
+        include: [{ model: db.models.AffiliatePartner, as: "partner" }],
       },
       {
         model: db.models.Section,
@@ -311,17 +362,23 @@ class ArticleService {
       });
 
     const includeWithoutAffiliateLinks = include.filter(
-      (item) => item.as !== "affiliate_links"
+      (item) => item.as !== "affiliate_links",
     );
 
     try {
       const article = await findArticle(
-        affiliateTablesAvailable ? include : includeWithoutAffiliateLinks
+        affiliateTablesAvailable ? include : includeWithoutAffiliateLinks,
       );
       if (article && !affiliateTablesAvailable) {
         article.setDataValue("affiliate_links", []);
       }
-      if (article) article.setDataValue("domagoPartnerEnabled", article.article_special_types?.some((type) => type.name === DOMAGO_SPECIAL_TYPE) || false);
+      if (article)
+        article.setDataValue(
+          "domagoPartnerEnabled",
+          article.article_special_types?.some(
+            (type) => type.name === DOMAGO_SPECIAL_TYPE,
+          ) || false,
+        );
       return article;
     } catch (error) {
       const missingAffiliateTable =
@@ -331,12 +388,17 @@ class ArticleService {
       if (missingAffiliateTable) {
         affiliateTablesAvailable = false;
         console.warn(
-          "Affiliate tables are not installed; returning the article without affiliate links."
+          "Affiliate tables are not installed; returning the article without affiliate links.",
         );
         const article = await findArticle(includeWithoutAffiliateLinks);
         if (article) {
           article.setDataValue("affiliate_links", []);
-          article.setDataValue("domagoPartnerEnabled", article.article_special_types?.some((type) => type.name === DOMAGO_SPECIAL_TYPE) || false);
+          article.setDataValue(
+            "domagoPartnerEnabled",
+            article.article_special_types?.some(
+              (type) => type.name === DOMAGO_SPECIAL_TYPE,
+            ) || false,
+          );
         }
         return article;
       }
@@ -375,9 +437,7 @@ class ArticleService {
           nmbrSamePlace = 2;
         }
 
-        startingArticle.placeId
-          ? (nmbrSameCountry = 2)
-          : (nmbrSameCountry = 4);
+        startingArticle.placeId ? (nmbrSameCountry = 2) : (nmbrSameCountry = 4);
       } else if (
         startingArticle.articleTypeId == 2 ||
         (await isTipsArticleType(startingArticle.articleTypeId))
@@ -522,7 +582,9 @@ class ArticleService {
     domago_partner_enabled,
     publish_at,
     publish_timezone,
-    notify_subscribers_on_publish
+    notify_subscribers_on_publish,
+    reviewRequired = false,
+    myTravelMapEnabled = false,
   ) {
     const transaction = await db.sequelize.transaction();
 
@@ -539,7 +601,7 @@ class ArticleService {
         await this.resetOtherTipsFeaturedArticles(
           normalizedArticleTypeId,
           null,
-          transaction
+          transaction,
         );
       }
 
@@ -560,17 +622,18 @@ class ArticleService {
           airportCityId: normalizeNullableId(airport_city_id),
           isFarDestination: parseBooleanValue(is_far_destination),
           isTipsFeatured: shouldBeTipsFeatured,
+          myTravelMapEnabled: parseBooleanValue(myTravelMapEnabled),
         },
         {
           transaction,
-        }
+        },
       );
 
       if (
         hasSchedulePayload(
           publish_at,
           publish_timezone,
-          notify_subscribers_on_publish
+          notify_subscribers_on_publish,
         )
       ) {
         await db.models.ArticleSchedule.create(
@@ -578,20 +641,30 @@ class ArticleService {
             article.id,
             publish_at,
             publish_timezone,
-            notify_subscribers_on_publish
+            notify_subscribers_on_publish,
           ),
-          { transaction }
+          { transaction },
         );
       }
 
-      await setDomagoPartnerState(article.id, domago_partner_enabled, transaction);
+      if (parseBooleanValue(domago_partner_enabled)) {
+        await setDomagoPartnerState(
+          article.id,
+          domago_partner_enabled,
+          transaction,
+        );
+      }
+      if (reviewRequired)
+        await db.models.ArticleReview.create(
+          { article_id: article.id, status: "pending" },
+          { transaction },
+        );
       await transaction.commit();
 
       return article;
     } catch (error) {
       await transaction.rollback();
-      console.log(error);
-      return [];
+      throw error;
     }
   }
 
@@ -635,7 +708,7 @@ class ArticleService {
               attributes: [],
             },
             where: {
-              id: 2,
+              id: TOP_COUNTRY_ARTICLE_TYPE_ID,
             },
           },
           {
@@ -688,13 +761,73 @@ class ArticleService {
     }
   }
 
-  async getArticleBySearchTerm(name, page, pageSize, includeScheduled = false) {
+  async searchPublicArticles(name, page, pageSize, ownerId) {
+    const { Article, Country, ArticleSpecialType } = db.models;
+    const ownerWhere = ownerId ? { userId: ownerId } : {};
+    const candidates = await Article.findAll({
+      attributes: ["id", "title", "metatags", "countryId", "date_written"],
+      where: getPublicArticleWhere(ownerWhere),
+      include: [
+        { ...getArticleScheduleInclude(), attributes: [] },
+        { model: Country, attributes: ["name"] },
+        {
+          model: ArticleSpecialType,
+          attributes: ["id"],
+          through: { attributes: [] },
+          where: { id: TOP_COUNTRY_ARTICLE_TYPE_ID },
+          required: false,
+        },
+      ],
+    });
+
+    const rankedIds = rankArticleSearchResults(candidates, name);
+    const offset = (page - 1) * pageSize;
+    const pageIds = rankedIds.slice(offset, offset + pageSize);
+    const articles = pageIds.length
+      ? await Article.findAll({
+          where: getPublicArticleWhere({
+            ...ownerWhere,
+            [Op.and]: [{ id: { [Op.in]: pageIds } }],
+          }),
+          include: [getArticleScheduleInclude(), { model: Country }],
+        })
+      : [];
+    const articlesById = new Map(
+      articles.map((article) => [article.id, article]),
+    );
+
+    return {
+      total: rankedIds.length,
+      totalPages: Math.ceil(rankedIds.length / pageSize),
+      currentPage: page,
+      pageSize,
+      data: pageIds.map((id) => articlesById.get(id)).filter(Boolean),
+    };
+  }
+
+  async getArticleBySearchTerm(
+    name,
+    page,
+    pageSize,
+    includeScheduled = false,
+    ownerId = null,
+  ) {
+    if (!includeScheduled) {
+      return this.searchPublicArticles(
+        name,
+        Math.max(1, page),
+        Math.max(1, pageSize),
+        ownerId,
+      );
+    }
+
     const limit = pageSize;
     const offset = (page - 1) * pageSize;
 
     try {
       const searchTermWithoutLastLetter = `%${name.slice(0, -1)}%`;
       const searchWhere = {
+        ...(ownerId ? { userId: ownerId } : {}),
         [Op.or]: [
           {
             title: {
@@ -713,14 +846,13 @@ class ArticleService {
         limit: limit,
         offset: offset,
         include: [
+          { model: db.models.ArticleReview, as: "review" },
           getArticleScheduleInclude(),
           {
             model: db.models.Country,
           },
         ],
-        where: includeScheduled
-          ? searchWhere
-          : getPublicArticleWhere(searchWhere),
+        where: searchWhere,
       });
 
       return {
@@ -769,7 +901,9 @@ class ArticleService {
 
             response = await db.models.Article_ArticleSpecialType.update(
               { articleId: article_id },
-              { where: { articleId: oldTopArticleId, articleSpecialTypeId: 2 } }
+              {
+                where: { articleId: oldTopArticleId, articleSpecialTypeId: 2 },
+              },
             );
           } else {
             console.log("ne postoji");
@@ -794,7 +928,9 @@ class ArticleService {
     const transaction = await db.sequelize.transaction();
 
     try {
-      const article = await db.models.Article.findByPk(article_id, { transaction });
+      const article = await db.models.Article.findByPk(article_id, {
+        transaction,
+      });
 
       if (!article) {
         await transaction.rollback();
@@ -807,12 +943,12 @@ class ArticleService {
 
       await db.models.Place.update(
         { featured_article_id: null },
-        { where: { featured_article_id: article.id }, transaction }
+        { where: { featured_article_id: article.id }, transaction },
       );
 
       await db.models.Place.update(
         { featured_article_id: article.id },
-        { where: { id: article.placeId }, transaction }
+        { where: { id: article.placeId }, transaction },
       );
 
       await transaction.commit();
@@ -845,7 +981,7 @@ class ArticleService {
       ) {
         const valuesToAdd = article_ids.filter(
           (value) =>
-            !existingArticles.rows.some((item) => item.articleId === value)
+            !existingArticles.rows.some((item) => item.articleId === value),
         );
 
         const valuesToRemove = [];
@@ -872,7 +1008,7 @@ class ArticleService {
                 articleId: currRemoveValue,
                 articleSpecialTypeId: special_type_id,
               },
-            }
+            },
           );
         });
       }
@@ -903,11 +1039,14 @@ class ArticleService {
     domago_partner_enabled,
     publish_at,
     publish_timezone,
-    notify_subscribers_on_publish
+    notify_subscribers_on_publish,
+    existingTransaction,
+    myTravelMapEnabled,
   ) {
     console.log("patchArticle");
 
-    const transaction = await db.sequelize.transaction();
+    const transaction =
+      existingTransaction || (await db.sequelize.transaction());
 
     try {
       const articleToUpdate = await db.models.Article.findByPk(id, {
@@ -915,7 +1054,7 @@ class ArticleService {
       });
 
       if (!articleToUpdate) {
-        await transaction.rollback();
+        if (!existingTransaction) await transaction.rollback();
         return "Article not found";
       }
 
@@ -928,7 +1067,7 @@ class ArticleService {
         await this.resetOtherTipsFeaturedArticles(
           normalizedArticleTypeId,
           id,
-          transaction
+          transaction,
         );
       }
 
@@ -948,25 +1087,28 @@ class ArticleService {
           airportCityId: normalizeNullableId(airport_city_id),
           isFarDestination: parseBooleanValue(is_far_destination),
           isTipsFeatured: shouldBeTipsFeatured,
+          ...(myTravelMapEnabled !== undefined && {
+            myTravelMapEnabled: parseBooleanValue(myTravelMapEnabled),
+          }),
         },
         {
           where: { id: id },
           transaction,
-        }
+        },
       );
 
       if (
         hasSchedulePayload(
           publish_at,
           publish_timezone,
-          notify_subscribers_on_publish
+          notify_subscribers_on_publish,
         )
       ) {
         const schedulePayload = normalizeSchedulePayload(
           id,
           publish_at,
           publish_timezone,
-          notify_subscribers_on_publish
+          notify_subscribers_on_publish,
         );
 
         const existingSchedule = await db.models.ArticleSchedule.findOne({
@@ -990,22 +1132,23 @@ class ArticleService {
         transaction,
       });
 
-      await setDomagoPartnerState(id, domago_partner_enabled, transaction);
-      await transaction.commit();
+      if (domago_partner_enabled !== undefined)
+        await setDomagoPartnerState(id, domago_partner_enabled, transaction);
+      if (!existingTransaction) await transaction.commit();
 
       console.log("updatedArticle", updatedArticle);
 
       return updatedArticle;
     } catch (error) {
-      await transaction.rollback();
+      if (!existingTransaction) await transaction.rollback();
       console.log(error);
       return null;
     }
   }
 
-  async deleteArticle(id) {
+  async deleteArticle(id, transaction) {
     try {
-      const article = await db.models.Article.findByPk(id);
+      const article = await db.models.Article.findByPk(id, { transaction });
 
       if (!article) {
         return null;
@@ -1013,11 +1156,12 @@ class ArticleService {
 
       await db.models.Place.update(
         { featured_article_id: null },
-        { where: { featured_article_id: id } }
+        { where: { featured_article_id: id }, transaction },
       );
 
       await db.models.Article.destroy({
         where: { id: id },
+        transaction,
       });
 
       return article;
@@ -1055,7 +1199,7 @@ class ArticleService {
     try {
       const [updatedCount] = await db.models.Place.update(
         { featured_article_id: null },
-        { where: { featured_article_id: id } }
+        { where: { featured_article_id: id } },
       );
 
       return updatedCount > 0;

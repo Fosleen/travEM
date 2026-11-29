@@ -1,0 +1,24 @@
+.edit-welcome-newsletter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-right: 12px;
+
+  img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    max-height: 400px;
+    object-fit: contain;
+    object-position: left;
+    border-radius: 12px;
+  }
+
+  .edit-welcome-newsletter-field {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    max-width: 720px;
+  }
+}

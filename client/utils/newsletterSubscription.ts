@@ -6,10 +6,14 @@ import {
   normalizeEmail,
   suggestEmailCorrection,
 } from "@/utils/email";
-import { addSubscriber } from "@/utils/subscribers";
+import {
+  addSubscriber,
+  type NewsletterSignupSource,
+} from "@/utils/subscribers";
 
 type HandleSubscriptionClickParams = {
   email: string;
+  source: NewsletterSignupSource;
   setEmail: Dispatch<SetStateAction<string>>;
   setAnimateTrigger: Dispatch<SetStateAction<number>>;
   successMessage: string;
@@ -18,6 +22,7 @@ type HandleSubscriptionClickParams = {
 
 export const handleSubscriptionClick = async ({
   email,
+  source,
   setEmail,
   setAnimateTrigger,
   successMessage,
@@ -46,7 +51,7 @@ export const handleSubscriptionClick = async ({
   }
 
   try {
-    await addSubscriber(finalEmail);
+    await addSubscriber(finalEmail, source);
     notifyInfo(successMessage);
     setEmail("");
     onSuccess?.();

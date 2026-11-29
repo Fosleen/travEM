@@ -63,7 +63,7 @@ const getScrollPercent = () => {
     body.offsetHeight,
     documentElement.clientHeight,
     documentElement.scrollHeight,
-    documentElement.offsetHeight
+    documentElement.offsetHeight,
   );
 
   const viewportHeight = window.innerHeight || documentElement.clientHeight;
@@ -118,7 +118,7 @@ const PopUp = () => {
     }
 
     const wasShownThisSession = sessionStorage.getItem(
-      STORAGE_KEYS.shownThisSession
+      STORAGE_KEYS.shownThisSession,
     );
 
     if (wasShownThisSession) {
@@ -130,12 +130,12 @@ const PopUp = () => {
 
     const isClosedCooldownActive = isWithinCooldown(
       closedAt,
-      CLOSED_COOLDOWN_DAYS
+      CLOSED_COOLDOWN_DAYS,
     );
 
     const isSubscribedCooldownActive = isWithinCooldown(
       subscribedAt,
-      SUBSCRIBED_COOLDOWN_DAYS
+      SUBSCRIBED_COOLDOWN_DAYS,
     );
 
     if (isClosedCooldownActive || isSubscribedCooldownActive) {
@@ -238,7 +238,11 @@ const PopUp = () => {
         </div>
 
         <div className="email-popup-text-section">
-          <img src={travemLogo} alt="putujEM s travEM" className="popup-logo-img" />
+          <img
+            src={travemLogo}
+            alt="putujEM s travEM"
+            className="popup-logo-img"
+          />
 
           <div className="newsletter-form">
             <h2>Pretplati se na naš newsletter!</h2>
@@ -263,6 +267,7 @@ const PopUp = () => {
                   onClick={() =>
                     handleSubscriptionClick({
                       email,
+                      source: "popup",
                       setEmail,
                       setAnimateTrigger,
                       successMessage:

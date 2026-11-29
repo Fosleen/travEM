@@ -1,9 +1,24 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 "use client";
-
+import { getArticleScheduleHoursError } from "@/utils/articleSchedule";
+import ArticleSchedulePicker from "@/components/admin/organisms/ArticleSchedulePicker";
+import ArticleDestinationPollEditor from "@/components/admin/organisms/ArticleDestinationPollEditor";
+import { articlePollForSave } from "@/utils/articlePoll.mjs";
+import { articlePollApi } from "@/utils/articlePollApi";
+import ArticleReadMoreSuggestions from "@/components/admin/organisms/ArticleReadMoreSuggestions";
+import {
+  isReadMoreSection,
+  orderReadMoreSections,
+} from "@/utils/articleReadMore.mjs";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import "./AddArticle.scss";
 import { useRouter } from "next/navigation";
+import {
+  readDealArticlePrefill,
+  clearDealArticlePrefill,
+} from "@/utils/dealArticlePrefill.mjs";
+import { dealFinderApi } from "@/utils/dealFinder";
 import Input from "@/components/atoms/Input";
 import Button from "@/components/atoms/Button";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -46,6 +61,8 @@ import {
   addArticleSection,
   createEmptyArticleSection,
   deleteArticleSection,
+  flightOfferExplainer,
+  flightOfferExplainerIconUrl,
   getSectionIconUrl,
   getSelectedSectionIcon,
   insertArticleSectionAfter,
@@ -70,12 +87,14 @@ import {
 } from "@/utils/sectionSpecialFeatures";
 import {
   formatDateTimeInTimeZone,
-  formatDateTimeLocalInput,
   getArticleScheduleTimeZoneOptions,
   getBrowserTimeZone,
   ZAGREB_TIME_ZONE,
   zonedDateTimeLocalToUtcIso,
 } from "@/utils/articleSchedule";
+import { useDashboardUser } from "@/context/DashboardUserContext";
+import ArticleAuthorHelp from "@/components/admin/organisms/ArticleAuthorHelp";
+import { articleReviewAction } from "@/utils/articleReview";
 import AffiliateLinksEditor from "@/components/admin/organisms/AffiliateLinksEditor/AffiliateLinksEditor";
 import UnsavedChangesGuard, {
   confirmDiscardChanges,
@@ -89,12 +108,16 @@ import {
 
 const AddArticlePage = () => {
   const router = useRouter();
+  const { isAdmin } = useDashboardUser();
+  const [dealPrefill, setDealPrefill] = useState(null);
+  const [prefillReady, setPrefillReady] = useState(false);
+  const prefillToken = useRef<string | null>(null);
   const [articleTypes, setArticleTypes] = useState<ArticleType | string>("");
   const [countries, setCountries] = useState<CountriesData | string>("");
   const [places, setPlaces] = useState<PlacesData | string>("");
   const [airportCities, setAirportCities] = useState("");
   const [sectionIcons, setSectionIcons] = useState<SectionIconsData | string>(
-    ""
+    "",
   );
   const [affiliateLinks, setAffiliateLinks] = useState([]);
 
@@ -119,9 +142,11 @@ const AddArticlePage = () => {
   const [isFarDestinationChecked, setIsFarDestinationChecked] = useState(false);
   const [isTipsFeaturedChecked, setIsTipsFeaturedChecked] = useState(false);
   const [isDomagoPartnerChecked, setIsDomagoPartnerChecked] = useState(false);
+  const [myTravelMapEnabled, setMyTravelMapEnabled] = useState(false);
   const [isScheduleChecked, setIsScheduleChecked] = useState(false);
   const [scheduleDateTime, setScheduleDateTime] = useState("");
-  const [scheduleTimezone, setScheduleTimezone] = useState(getBrowserTimeZone());
+  const [scheduleTimezone, setScheduleTimezone] =
+    useState(getBrowserTimeZone());
 
   const getUserId = () => {
     const jwtToken = localStorage.getItem("jwt");
@@ -154,17 +179,27 @@ const AddArticlePage = () => {
         return;
       }
 
+      const scheduleError = isScheduleChecked
+        ? getArticleScheduleHoursError(scheduleDateTime, scheduleTimezone)
+        : "";
+      if (scheduleError) {
+        notifyFailure(scheduleError);
+        return;
+      }
+
       Swal.fire({
         title: "Jeste li sigurni?",
-        text: isScheduleChecked
-          ? "Zakazat ćete objavu ovog članka"
-          : "Objavit ćete ovaj članak",
+        text: !isAdmin
+          ? "Poslat ćete članak administratoru na pregled. Objavit će se tek nakon odobrenja."
+          : isScheduleChecked
+            ? "Zakazat ćete objavu ovog članka"
+            : "Objavit ćete ovaj članak",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#2BAC82",
         cancelButtonColor: "#AC2B2B",
         cancelButtonText: "Odustani",
-        confirmButtonText: "Da, objavi!",
+        confirmButtonText: isAdmin ? "Da, objavi!" : "Pošalji na pregled",
       }).then(async (result) => {
         if (result.isConfirmed) {
           try {
@@ -177,7 +212,7 @@ const AddArticlePage = () => {
               (el: any, index: number) =>
                 (metatagsString += `${index !== 0 ? ", " : ""}${
                   el.metatag_text
-                }`)
+                }`),
             );
 
             const articleResponse = await addArticle(
@@ -197,63 +232,82 @@ const AddArticlePage = () => {
               isFarDestinationChecked,
               isTipsArticleType(values.article_type) && isTipsFeaturedChecked,
               isDomagoPartnerChecked,
-              isScheduleChecked ? publishAt : undefined,
-              isScheduleChecked ? scheduleTimezone : undefined,
-              isScheduleChecked ? isNotifySubscribersChecked : undefined
+              isScheduleChecked ? publishAt : isAdmin ? undefined : null,
+              isScheduleChecked || !isAdmin ? scheduleTimezone : undefined,
+              isScheduleChecked || !isAdmin
+                ? isNotifySubscribersChecked
+                : undefined,
+              isAdmin ? myTravelMapEnabled : undefined,
             );
 
-            if (affiliateLinks.length > 0) {
-              const persistedAffiliateLinks = await persistAffiliatePartners(
-                affiliateLinks
+            if (Number(values.article_type) === 2 && articlePollForSave(values))
+              await articlePollApi(
+                `${articleResponse.id}/destination-poll/manage`,
+                articlePollForSave(values),
+                true,
               );
+            if (isAdmin && affiliateLinks.length > 0) {
+              const persistedAffiliateLinks =
+                await persistAffiliatePartners(affiliateLinks);
               setAffiliateLinks(persistedAffiliateLinks);
               await saveArticleAffiliateLinks(
                 articleResponse.id,
-                persistedAffiliateLinks
+                persistedAffiliateLinks,
               );
             }
 
             const galleryResults = await Promise.all(
               otherArticleImages.map((image) =>
-                addGalleryImage(image.url, articleResponse.id, "0", "0")
-              )
+                addGalleryImage(image.url, articleResponse.id, "0", "0"),
+              ),
             );
             console.log("Gallery images saved:", galleryResults);
 
             await Promise.all([
-              isMainCountryPostChecked
+              isAdmin && isMainCountryPostChecked
                 ? createTopCountryArticle(articleResponse.id)
                 : Promise.resolve(),
 
-              isMainPlacePostChecked && values.article_place
+              isAdmin && isMainPlacePostChecked && values.article_place
                 ? createTopPlaceArticle(articleResponse.id)
                 : Promise.resolve(),
 
               Promise.all(
-                values.sections.map(async (section: any, index: number) => {
-                  const sectionResponse = await addSection(
-                    section.section_text,
-                    section.section_subtitle,
-                    index + 1,
-                    section.section_url_title,
-                    section.section_url_link,
-                    section.section_icon,
-                    articleResponse.id,
-                    Boolean(section.show_visa_info),
-                    Boolean(section.show_best_time_to_visit),
-                    Boolean(section.show_country_language)
-                  );
+                orderReadMoreSections(values.sections, sectionImages).map(
+                  async ({ section, sourceIndex }, index: number) => {
+                    const sectionResponse = await addSection(
+                      section.section_text,
+                      section.section_subtitle,
+                      index + 1,
+                      section.section_url_title,
+                      section.section_url_link,
+                      section.section_icon,
+                      articleResponse.id,
+                      Boolean(section.show_visa_info),
+                      Boolean(section.show_best_time_to_visit),
+                      Boolean(section.show_country_language),
+                    );
 
-                  return Promise.all(
-                    sectionImages[index].map((el: any) =>
-                      limit(() => addSectionImage(el.url, sectionResponse.id))
-                    )
-                  );
-                })
+                    return Promise.all(
+                      (sectionImages[sourceIndex] || []).map((el: any) =>
+                        limit(() =>
+                          addSectionImage(el.url, sectionResponse.id),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ]);
 
-            if (!isScheduleChecked && isNotifySubscribersChecked) {
+            if (!isAdmin) {
+              await articleReviewAction(articleResponse.id, "submit-review");
+              notifySuccess(
+                isScheduleChecked
+                  ? "Članak je zakazan i poslan na pregled. Objavit će se nakon odobrenja."
+                  : "Članak je poslan na pregled.",
+              );
+            } else if (!isScheduleChecked && isNotifySubscribersChecked) {
               try {
                 const subscribers = await getSubscribersWithoutPagination();
 
@@ -267,32 +321,59 @@ const AddArticlePage = () => {
                     article_type_id: articleResponse.articleTypeId,
                   };
 
-                  await sendNewsletterToSubscribers(subscribers, articleData);
+                  const newsletterResult = await sendNewsletterToSubscribers(
+                    subscribers,
+                    articleData,
+                  );
 
                   notifySuccess(
-                    "Uspješno objavljen članak i poslan newsletter!"
+                    newsletterResult.result?.queued
+                      ? "Članak je objavljen, a newsletter dodan u red slanja."
+                      : "Uspješno objavljen članak i poslan newsletter!",
                   );
                 }
               } catch (error) {
                 console.error("Newsletter sending failed:", error);
                 notifyFailure(
-                  "Članak je objavljen, ali slanje newslettera nije uspjelo!"
+                  "Članak je objavljen, ali slanje newslettera nije uspjelo!",
                 );
               }
             } else {
               notifySuccess(
                 isScheduleChecked
                   ? "Članak je uspješno zakazan!"
-                  : "Članak je uspješno objavljen!"
+                  : "Članak je uspješno objavljen!",
               );
             }
 
-            router.push("/admin/clanci");
+            if (dealPrefill) {
+              clearDealArticlePrefill(sessionStorage, prefillToken.current);
+              if (!isScheduleChecked) {
+                try {
+                  await dealFinderApi(
+                    `/offers/${dealPrefill.offerId}/dismiss`,
+                    {},
+                  );
+                } catch (error) {
+                  console.warn(
+                    "Članak je spremljen, ali ponuda nije uklonjena.",
+                    error,
+                  );
+                }
+              }
+            }
+            router.push(
+              isAdmin && !isScheduleChecked
+                ? `/admin/clanci/newsletter/${articleResponse.id}`
+                : "/admin/clanci",
+            );
           } catch (error) {
-            console.error("Error publishing article:", error);
             Swal.fire({
               title: "Greška",
-              text: "Došlo je do greške prilikom objave članka",
+              text:
+                error instanceof Error
+                  ? error.message
+                  : "Došlo je do greške prilikom objave članka",
               icon: "error",
               confirmButtonColor: "#2BAC82",
             });
@@ -314,14 +395,14 @@ const AddArticlePage = () => {
     addArticleSection(
       arrayHelpers,
       setSectionImages,
-      createEmptyArticleSection({ includeOrder: true })
+      createEmptyArticleSection({ includeOrder: true }),
     );
   };
 
   const handleDeleteImage = (
     type: string,
     itemIndex?: number,
-    sectionIndex?: number
+    sectionIndex?: number,
   ) => {
     deleteArticleFormImage({
       type,
@@ -350,7 +431,7 @@ const AddArticlePage = () => {
     });
   };
 
-  const fetchData = async () => {
+  const fetchData = async (prepared = null) => {
     try {
       const {
         articleTypesData,
@@ -364,8 +445,10 @@ const AddArticlePage = () => {
       setSectionIcons(sectionIconsData);
       setAirportCities(airportsData);
       try {
-        const partners = await getAffiliatePartners();
-        setAffiliateLinks(mergeArticleAffiliateLinks(partners));
+        const partners = isAdmin ? await getAffiliatePartners() : [];
+        setAffiliateLinks(
+          mergeArticleAffiliateLinks(partners, prepared?.affiliateLinks || []),
+        );
       } catch (error) {
         console.warn("Affiliate tables are not installed yet.", error);
         setAffiliateLinks([]);
@@ -375,24 +458,73 @@ const AddArticlePage = () => {
     }
   };
 
-  const fetchPlacesData = async () => {
-    const placesData = await fetchArticlePlaces(selectedCountryId);
-    setPlaces(placesData);
-  };
-
   useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      const token = new URLSearchParams(window.location.search).get(
+        "dealFinder",
+      );
+      const prepared = readDealArticlePrefill(sessionStorage, token);
+      if (prepared) {
+        prefillToken.current = token;
+        setDealPrefill(prepared);
+        setSectionImages(
+          prepared.values.sections.map((section) =>
+            (section.section_images || []).map((image) => ({ url: image.url })),
+          ),
+        );
+        setIsFarDestinationChecked(prepared.outsideEurope === true);
+        setIsNotifySubscribersChecked(false);
+      }
+      setPrefillReady(true);
+      fetchData(prepared);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
-    selectedCountryId && fetchPlacesData();
+    if (!selectedCountryId) return;
+    let cancelled = false;
+    void fetchArticlePlaces(selectedCountryId).then((data) => {
+      if (!cancelled) setPlaces(data);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [selectedCountryId]);
 
   return (
     <>
       <div className="add-article-container">
         <h2>Unesi novi članak</h2>
-        {articleTypes && countries ? (
+        {dealPrefill?.automation && (
+          <aside className="deal-finder-import-summary" role="status">
+            <strong>Popunjeno iz Deal Findera</strong>
+            <ul>
+              <li>
+                {dealPrefill.automation.video
+                  ? `Video iz postojećeg sadržaja: ${dealPrefill.automation.video.sourceTitle}`
+                  : "Za destinaciju nije pronađen spremljeni video. Možeš ga dodati ručno."}
+              </li>
+              {dealPrefill.automation.affiliateUpdates.map((item) => (
+                <li key={item.partnerName}>
+                  {item.partnerName}: {item.source}.
+                </li>
+              ))}
+              {dealPrefill.automation.warnings.map((message, index) => (
+                <li key={`warning-${index}`}>{message}</li>
+              ))}
+            </ul>
+            <p>
+              Ostale poveznice zadržavaju postojeće vrijednosti. Sve možeš
+              urediti prije objave; globalni affiliate URL-ovi ostaju sačuvani.
+            </p>
+          </aside>
+        )}
+        {articleTypes && countries && prefillReady ? (
           <Formik
             initialValues={{
               article_title: "",
@@ -404,14 +536,13 @@ const AddArticlePage = () => {
               article_place: null,
               article_airport_city_id: null,
               metatags: [{ metatag_text: "" }],
-              sections: [
-                createEmptyArticleSection(),
-              ],
+              sections: [createEmptyArticleSection()],
+              ...(dealPrefill?.values || {}),
             }}
             validationSchema={articleValidationSchema}
             onSubmit={handleSave}
           >
-            {({ values, setFieldValue, isSubmitting }) => (
+            {({ values, setFieldValue, setValues, isSubmitting }) => (
               <Form className="add-article-form">
                 <UnsavedChangesGuard active={!isSubmitting} />
                 <div className="add-article-inputs">
@@ -421,8 +552,14 @@ const AddArticlePage = () => {
                       type="text"
                       as={Input}
                       label="Naslov članka *"
-                      placeholder="Unesi naslov..."
+                      placeholder={
+                        isAdmin
+                          ? "Unesi naslov..."
+                          : "Unesite naslov - najviše 100 znakova"
+                      }
+                      maxLength={100}
                     />
+                    {!isAdmin && <ArticleAuthorHelp field="title" />}
                     <ErrorMessage
                       name="article_title"
                       component="div"
@@ -435,8 +572,13 @@ const AddArticlePage = () => {
                       name="article_subtitle"
                       as={Input}
                       label="Podnaslov članka *"
-                      placeholder="Opis članka u par riječi..."
+                      placeholder={
+                        isAdmin
+                          ? "Opis članka u par riječi..."
+                          : "1 do max 3 pojma - kratki CTA"
+                      }
                     />
+                    {!isAdmin && <ArticleAuthorHelp field="subtitle" />}
                     <ErrorMessage
                       name="article_subtitle"
                       component="div"
@@ -451,8 +593,14 @@ const AddArticlePage = () => {
                       as={Textarea}
                       rows={4}
                       label="Opis članka *"
-                      placeholder="Opis članka u nekoliko rečenica..."
+                      placeholder={
+                        isAdmin
+                          ? "Opis članka u nekoliko rečenica..."
+                          : "Kratak uvod i poziv na čitanje - najviše 100 znakova"
+                      }
+                      maxLength={100}
                     />
+                    {!isAdmin && <ArticleAuthorHelp field="description" />}
                     <ErrorMessage
                       name="article_description"
                       component="div"
@@ -469,25 +617,91 @@ const AddArticlePage = () => {
                         options={articleTypes}
                         value={values.article_type}
                         onChange={(value) => {
-                          setFieldValue("article_type", value);
-                          setFieldValue("article_airport_city_id", null);
-                          setFieldValue("article_place", null);
-                          setFieldValue("article_country", null);
                           setSelectedCountryId("");
 
-                          values.sections.forEach((_section: any, index: number) => {
-                            setFieldValue(
-                              `sections.${index}.show_visa_info`,
-                              false
-                            );
-                            setFieldValue(
-                              `sections.${index}.show_best_time_to_visit`,
-                              false
-                            );
-                            setFieldValue(
-                              `sections.${index}.show_country_language`,
-                              false
-                            );
+                          const sections = values.sections.map((section) => ({
+                            ...section,
+                            show_visa_info: false,
+                            show_best_time_to_visit: false,
+                            show_country_language: false,
+                          }));
+                          const explainerIndex = sections.findIndex(
+                            (section) =>
+                              "kind" in section &&
+                              section.kind === flightOfferExplainer.kind,
+                          );
+                          const wasFlightArticle =
+                            Number(values.article_type) ===
+                            Number(ARTICLE_TYPE_AIRPLANE_TICKET_ID);
+                          const isFlightArticle =
+                            Number(value) ===
+                            Number(ARTICLE_TYPE_AIRPLANE_TICKET_ID);
+                          const explainerIconId = Array.isArray(sectionIcons)
+                            ? (sectionIcons.find(
+                                (icon) =>
+                                  icon.url === flightOfferExplainerIconUrl,
+                              )?.id ?? null)
+                            : null;
+
+                          if (
+                            isFlightArticle &&
+                            !wasFlightArticle &&
+                            explainerIndex === -1
+                          ) {
+                            const explainer = {
+                              ...flightOfferExplainer,
+                              section_icon: explainerIconId,
+                            };
+                            const first = sections[0];
+                            if (
+                              first &&
+                              !first.section_subtitle &&
+                              !first.section_text &&
+                              !first.section_icon &&
+                              !first.section_url_title &&
+                              !first.section_url_link &&
+                              !sectionImages[0]?.length
+                            ) {
+                              sections[0] = { ...first, ...explainer };
+                            } else {
+                              sections.unshift(explainer);
+                              setSectionImages((images) => [[], ...images]);
+                            }
+                          } else if (
+                            !isFlightArticle &&
+                            wasFlightArticle &&
+                            explainerIndex !== -1
+                          ) {
+                            const section = sections[explainerIndex];
+                            if (
+                              section.section_subtitle ===
+                                flightOfferExplainer.section_subtitle &&
+                              section.section_text ===
+                                flightOfferExplainer.section_text &&
+                              section.section_icon === explainerIconId &&
+                              !section.section_url_title &&
+                              !section.section_url_link &&
+                              !sectionImages[explainerIndex]?.length
+                            ) {
+                              sections.splice(explainerIndex, 1);
+                              if (!sections.length)
+                                sections.push(createEmptyArticleSection());
+                              setSectionImages((images) =>
+                                images.length === 1
+                                  ? [[]]
+                                  : images.filter(
+                                      (_, index) => index !== explainerIndex,
+                                    ),
+                              );
+                            }
+                          }
+                          setValues({
+                            ...values,
+                            article_type: value,
+                            article_airport_city_id: null,
+                            article_place: null,
+                            article_country: null,
+                            sections,
                           });
 
                           if (value != ARTICLE_TYPE_AIRPLANE_TICKET_ID) {
@@ -517,6 +731,7 @@ const AddArticlePage = () => {
                       label="Videozapis (opcionalno) "
                       placeholder={"Unesi link videa"}
                     />
+                    {!isAdmin && <ArticleAuthorHelp field="video" />}
 
                     {values.article_type == ARTICLE_TYPE_DESTINATION_ID && (
                       <>
@@ -576,7 +791,7 @@ const AddArticlePage = () => {
                               onChange={(value) => {
                                 setFieldValue(
                                   "article_airport_city_id",
-                                  value.id
+                                  value.id,
                                 );
                               }}
                               selectedValue={values.article_airport_city_id}
@@ -598,7 +813,7 @@ const AddArticlePage = () => {
                                 value={isFarDestinationChecked}
                                 setter={() =>
                                   setIsFarDestinationChecked(
-                                    !isFarDestinationChecked
+                                    !isFarDestinationChecked,
                                   )
                                 }
                               />
@@ -643,10 +858,11 @@ const AddArticlePage = () => {
                     <p className="error-message">Obavezno polje!</p>
                   )}
 
-                <p>* preporuča se slika u omjeru 16:9</p>
+                <p>* naslovna slika mora biti horizontalne orijentacije</p>
 
                 <div>
                   <h6>Odlomci</h6>
+                  {!isAdmin && <ArticleAuthorHelp field="sections" />}
                   <FieldArray
                     name="sections"
                     render={(arrayHelpers) => {
@@ -656,16 +872,21 @@ const AddArticlePage = () => {
                         <div className="add-article-sections-container">
                           {sections && sections.length > 0
                             ? sections.map((section, index) => {
+                                if (
+                                  isReadMoreSection(
+                                    section,
+                                    sectionImages[index] || [],
+                                  )
+                                )
+                                  return null;
                                 const selectedIcon = getSelectedSectionIcon(
                                   sectionIcons,
-                                  section.section_icon
+                                  section.section_icon,
                                 );
                                 const selectedIconUrl =
                                   getSectionIconUrl(selectedIcon);
                                 const isEntryRequirementsIconSelected =
-                                  isEntryRequirementsSectionIcon(
-                                    selectedIcon
-                                  );
+                                  isEntryRequirementsSectionIcon(selectedIcon);
                                 const isBestTimeToVisitIconSelected =
                                   isBestTimeToVisitSectionIcon(selectedIcon);
                                 const isCountryLanguageIconSelected =
@@ -711,7 +932,7 @@ const AddArticlePage = () => {
                                           index,
                                           createEmptyArticleSection({
                                             includeOrder: true,
-                                          })
+                                          }),
                                         )
                                       }
                                       onMoveUp={() =>
@@ -719,7 +940,7 @@ const AddArticlePage = () => {
                                           arrayHelpers,
                                           setSectionImages,
                                           index,
-                                          index - 1
+                                          index - 1,
                                         )
                                       }
                                       onMoveDown={() =>
@@ -727,7 +948,7 @@ const AddArticlePage = () => {
                                           arrayHelpers,
                                           setSectionImages,
                                           index,
-                                          index + 1
+                                          index + 1,
                                         )
                                       }
                                     />
@@ -758,64 +979,64 @@ const AddArticlePage = () => {
                                           name={`sections.${index}.section_icon`}
                                           options={sectionIcons}
                                           onChange={(
-                                            value: SectionIconsData
+                                            value: SectionIconsData,
                                           ) => {
                                             if (!value) {
                                               setFieldValue(
                                                 `sections.${index}.section_icon`,
-                                                null
+                                                null,
                                               );
                                               setFieldValue(
                                                 `sections.${index}.show_visa_info`,
-                                                false
+                                                false,
                                               );
                                               setFieldValue(
                                                 `sections.${index}.show_best_time_to_visit`,
-                                                false
+                                                false,
                                               );
                                               setFieldValue(
                                                 `sections.${index}.show_country_language`,
-                                                false
+                                                false,
                                               );
                                               return;
                                             }
 
                                             const isEntryRequirementsIcon =
                                               isEntryRequirementsSectionIcon(
-                                                value
+                                                value,
                                               );
                                             const isBestTimeToVisitIcon =
                                               isBestTimeToVisitSectionIcon(
-                                                value
+                                                value,
                                               );
                                             const isCountryLanguageIcon =
                                               isCountryLanguageSectionIcon(
-                                                value
+                                                value,
                                               );
 
                                             setFieldValue(
                                               `sections.${index}.section_icon`,
-                                              value.id
+                                              value.id,
                                             );
 
                                             if (!isEntryRequirementsIcon) {
                                               setFieldValue(
                                                 `sections.${index}.show_visa_info`,
-                                                false
+                                                false,
                                               );
                                             }
 
                                             if (!isBestTimeToVisitIcon) {
                                               setFieldValue(
                                                 `sections.${index}.show_best_time_to_visit`,
-                                                false
+                                                false,
                                               );
                                             }
 
                                             if (!isCountryLanguageIcon) {
                                               setFieldValue(
                                                 `sections.${index}.show_country_language`,
-                                                false
+                                                false,
                                               );
                                             }
                                           }}
@@ -860,12 +1081,12 @@ const AddArticlePage = () => {
                                                 "Prikaži uvjete ulaska u državu u ovom odlomku"
                                               }
                                               value={Boolean(
-                                                section.show_visa_info
+                                                section.show_visa_info,
                                               )}
                                               setter={() =>
                                                 setFieldValue(
                                                   `sections.${index}.show_visa_info`,
-                                                  !section.show_visa_info
+                                                  !section.show_visa_info,
                                                 )
                                               }
                                             />
@@ -899,7 +1120,8 @@ const AddArticlePage = () => {
 
                                           <div>
                                             <strong>
-                                              Posebni blok za najbolje vrijeme za posjet
+                                              Posebni blok za najbolje vrijeme
+                                              za posjet
                                             </strong>
                                             <p>
                                               Ova ikonica može prikazati
@@ -921,12 +1143,12 @@ const AddArticlePage = () => {
                                                 "Prikaži najbolje vrijeme za posjet u ovom odlomku"
                                               }
                                               value={Boolean(
-                                                section.show_best_time_to_visit
+                                                section.show_best_time_to_visit,
                                               )}
                                               setter={() =>
                                                 setFieldValue(
                                                   `sections.${index}.show_best_time_to_visit`,
-                                                  !section.show_best_time_to_visit
+                                                  !section.show_best_time_to_visit,
                                                 )
                                               }
                                             />
@@ -950,7 +1172,7 @@ const AddArticlePage = () => {
                                       </div>
                                     )}
 
-{isCountryLanguageIconSelected && (
+                                    {isCountryLanguageIconSelected && (
                                       <div className="add-article-special-feature-panel">
                                         <div className="add-article-special-feature-header">
                                           {selectedIconUrl && (
@@ -962,7 +1184,8 @@ const AddArticlePage = () => {
 
                                           <div>
                                             <strong>
-                                              Posebni blok za jezik i korisne fraze
+                                              Posebni blok za jezik i korisne
+                                              fraze
                                             </strong>
                                             <p>
                                               Ova ikonica može prikazati
@@ -984,12 +1207,12 @@ const AddArticlePage = () => {
                                                 "Prikaži jezik i korisne fraze u ovom odlomku"
                                               }
                                               value={Boolean(
-                                                section.show_country_language
+                                                section.show_country_language,
                                               )}
                                               setter={() =>
                                                 setFieldValue(
                                                   `sections.${index}.show_country_language`,
-                                                  !section.show_country_language
+                                                  !section.show_country_language,
                                                 )
                                               }
                                             />
@@ -1055,7 +1278,7 @@ const AddArticlePage = () => {
                                                   handleDeleteImage(
                                                     "section",
                                                     imageIndex,
-                                                    index
+                                                    index,
                                                   );
                                                 }}
                                               >
@@ -1071,7 +1294,7 @@ const AddArticlePage = () => {
                                                   alt="img-error"
                                                 />
                                               </div>
-                                            )
+                                            ),
                                           )}
 
                                         {sectionImages[index].length < 2 && (
@@ -1098,7 +1321,7 @@ const AddArticlePage = () => {
                                         onClick={() => {
                                           handleDeleteSection(
                                             arrayHelpers,
-                                            index
+                                            index,
                                           );
                                         }}
                                       >
@@ -1107,8 +1330,10 @@ const AddArticlePage = () => {
                                     </div>
 
                                     <p>
-                                      * preporuča se 1 slika u omjeru 16:9 ili
-                                      max. 2 u omjeru 9:16
+                                      * Ako uz odlomak dodajete jednu sliku, ona
+                                      mora biti horizontalne orijentacije. Ako
+                                      dodajete dvije slike, obje moraju biti
+                                      vertikalne orijentacije.
                                     </p>
                                   </fieldset>
                                 );
@@ -1130,6 +1355,12 @@ const AddArticlePage = () => {
                   />
                 </div>
 
+                <ArticleDestinationPollEditor />
+                <ArticleReadMoreSuggestions
+                  airportCities={airportCities}
+                  sectionImages={sectionImages}
+                  setSectionImages={setSectionImages}
+                />
                 <div className="add-article-gallery-container">
                   <h6>Preostale fotografije na članku:</h6>
 
@@ -1162,10 +1393,12 @@ const AddArticlePage = () => {
                   </div>
                 </div>
 
-                <AffiliateLinksEditor
-                  value={affiliateLinks}
-                  onChange={setAffiliateLinks}
-                />
+                {isAdmin && (
+                  <AffiliateLinksEditor
+                    value={affiliateLinks}
+                    onChange={setAffiliateLinks}
+                  />
+                )}
 
                 <div className="add-metatags-wrapper">
                   <div className="add-metatag-outer-container">
@@ -1178,6 +1411,7 @@ const AddArticlePage = () => {
                           <div className="add-metatags-container">
                             <div className="add-metatag-header">
                               <h6>Meta oznake</h6>
+                              <p>SEO meta oznake pišu se odvojene zarezom.</p>
 
                               <Button
                                 type="button"
@@ -1206,7 +1440,7 @@ const AddArticlePage = () => {
                                         onClick={() => {
                                           deleteMetatag(
                                             arrayHelpersMetatag,
-                                            index
+                                            index,
                                           );
                                         }}
                                       >
@@ -1230,7 +1464,8 @@ const AddArticlePage = () => {
                 </div>
 
                 <div className="add-article-toggle-container">
-                  {selectedCountryId &&
+                  {isAdmin &&
+                    selectedCountryId &&
                     values.article_type == ARTICLE_TYPE_DESTINATION_ID && (
                       <div className="add-article-toggle-item">
                         <ToggleSwitch
@@ -1242,7 +1477,8 @@ const AddArticlePage = () => {
                       </div>
                     )}
 
-                  {values.article_place &&
+                  {isAdmin &&
+                    values.article_place &&
                     values.article_type == ARTICLE_TYPE_DESTINATION_ID && (
                       <div className="add-article-toggle-item">
                         <ToggleSwitch
@@ -1254,12 +1490,12 @@ const AddArticlePage = () => {
                       </div>
                     )}
 
-                  {isTipsArticleType(values.article_type) && (
+                  {isAdmin && isTipsArticleType(values.article_type) && (
                     <div className="add-article-toggle-item add-article-toggle-item-highlight">
                       <ToggleSwitch
                         name={"tips-featured"}
                         description={`Postavi kao istaknuti članak rubrike ${getTipsArticleTypeTitle(
-                          values.article_type
+                          values.article_type,
                         )}`}
                         value={isTipsFeaturedChecked}
                         setter={() =>
@@ -1275,14 +1511,22 @@ const AddArticlePage = () => {
                     </div>
                   )}
 
-                  <div className="add-article-toggle-item">
-                    <ToggleSwitch
-                      name={"domago-partner"}
-                      description={"Partner banner"}
-                      value={isDomagoPartnerChecked}
-                      setter={setIsDomagoPartnerChecked}
-                    />
-                  </div>
+                  {isAdmin && (
+                    <div className="add-article-toggle-item">
+                      <ToggleSwitch
+                        name={"domago-partner"}
+                        description={"Partner banner"}
+                        value={isDomagoPartnerChecked}
+                        setter={setIsDomagoPartnerChecked}
+                      />
+                      <ToggleSwitch
+                        name="my-travel-map-partner"
+                        description="My Travel Map Partner Integration"
+                        value={myTravelMapEnabled}
+                        setter={setMyTravelMapEnabled}
+                      />
+                    </div>
+                  )}
 
                   <div className="add-article-toggle-item">
                     <ToggleSwitch
@@ -1295,40 +1539,30 @@ const AddArticlePage = () => {
                       value={isNotifySubscribersChecked}
                       setter={() =>
                         setIsNotifySubscribersChecked(
-                          !isNotifySubscribersChecked
+                          !isNotifySubscribersChecked,
                         )
                       }
+                    />
+                  </div>
+                  <div className="add-article-toggle-item">
+                    <ToggleSwitch
+                      name={"schedule-article"}
+                      description={"Zakaži objavu članka"}
+                      value={isScheduleChecked}
+                      setter={() => setIsScheduleChecked(!isScheduleChecked)}
                     />
                   </div>
                 </div>
 
                 <div className="add-article-schedule-container">
-                  <ToggleSwitch
-                    name={"schedule-article"}
-                    description={"Zakaži objavu članka"}
-                    value={isScheduleChecked}
-                    setter={() => setIsScheduleChecked(!isScheduleChecked)}
-                  />
-
                   {isScheduleChecked && (
                     <div className="add-article-schedule-panel">
                       <div className="add-article-schedule-grid">
-                        <label>
-                          Datum i vrijeme
-                          <input
-                            type="datetime-local"
-                            lang="hr-HR"
-                            step="60"
-                            min={formatDateTimeLocalInput(
-                              new Date(),
-                              scheduleTimezone
-                            )}
-                            value={scheduleDateTime}
-                            onChange={(event) =>
-                              setScheduleDateTime(event.target.value)
-                            }
-                          />
-                        </label>
+                        <ArticleSchedulePicker
+                          value={scheduleDateTime}
+                          timeZone={scheduleTimezone}
+                          onChange={setScheduleDateTime}
+                        />
 
                         <label>
                           Vremenska zona
@@ -1339,7 +1573,7 @@ const AddArticlePage = () => {
                             }
                           >
                             {getArticleScheduleTimeZoneOptions(
-                              scheduleTimezone
+                              scheduleTimezone,
                             ).map((timeZone) => (
                               <option
                                 key={timeZone.value}
@@ -1359,9 +1593,9 @@ const AddArticlePage = () => {
                             {formatDateTimeInTimeZone(
                               zonedDateTimeLocalToUtcIso(
                                 scheduleDateTime,
-                                scheduleTimezone
+                                scheduleTimezone,
                               ),
-                              scheduleTimezone
+                              scheduleTimezone,
                             )}
                           </span>
                           <span>
@@ -1369,9 +1603,9 @@ const AddArticlePage = () => {
                             {formatDateTimeInTimeZone(
                               zonedDateTimeLocalToUtcIso(
                                 scheduleDateTime,
-                                scheduleTimezone
+                                scheduleTimezone,
                               ),
-                              ZAGREB_TIME_ZONE
+                              ZAGREB_TIME_ZONE,
                             )}
                           </span>
                         </div>
@@ -1382,7 +1616,13 @@ const AddArticlePage = () => {
 
                 <div className="add-article-buttons">
                   <Button type="submit" adminPrimary>
-                    {isScheduleChecked ? "zakaži članak" : "objavi članak"}
+                    {isAdmin
+                      ? isScheduleChecked
+                        ? "Zakaži članak"
+                        : "Objavi članak"
+                      : isScheduleChecked
+                        ? "Zakaži članak i pošalji na pregled"
+                        : "Pošalji na pregled"}
                   </Button>
 
                   <Button type="button" white onClick={handleCancel}>

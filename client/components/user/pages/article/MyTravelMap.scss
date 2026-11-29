@@ -1,0 +1,433 @@
+@use "../../../../utils/theme" as *;
+
+.my-travel-map {
+  --map-accent: #{$greenHover};
+  --map-border: #{$greyMiddle};
+  --map-surface: #{$bg};
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  margin: 24px 0;
+  padding: clamp(16px, 3vw, 28px);
+  color: $grey;
+  background: var(--map-surface);
+  border: 1px solid var(--map-border);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+
+  h2,
+  h3 {
+    margin: 0 0 8px;
+  }
+  p {
+    margin: 8px 0;
+  }
+  a {
+    color: var(--map-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--map-accent);
+    outline-offset: 3px;
+  }
+
+  &__banner {
+    position: relative;
+    display: grid;
+    align-items: end;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: clamp(295px, 42vw, 375px);
+    padding: clamp(22px, 5vw, 44px);
+    color: #fff;
+    background: $bgFooter;
+    border: 0;
+    box-shadow: 0 12px 30px #121b2026;
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background: linear-gradient(
+        90deg,
+        #101b20fa 0%,
+        #101b20e8 27%,
+        #101b2080 60%,
+        #101b2020 100%
+      );
+    }
+    h2 {
+      font-size: clamp(1.65rem, 4vw, 2.5rem);
+      line-height: 1.12;
+      color: #fff;
+      margin: 6px 0;
+    }
+    p,
+    strong,
+    span {
+      color: #fff;
+    }
+    .my-travel-map__action {
+      margin-top: 17px;
+      border: 1px solid #ffffffa6;
+      background: #101b20b3;
+      color: #fff;
+      &:hover {
+        background: #ffffff26;
+      }
+      &:focus-visible {
+        outline-color: #fff;
+      }
+    }
+    @media ($desktop) {
+      min-height: 0;
+      padding: 26px 32px;
+      box-shadow: 0 5px 16px #121b201a;
+      h2 {
+        font-size: 1.9rem;
+      }
+    }
+  }
+
+  &__banner-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  &__banner-content {
+    position: relative;
+    max-width: 35rem;
+  }
+  &__partner {
+    font-weight: 800;
+  }
+  &__banner-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    margin-top: 14px;
+    strong {
+      font-size: 1.2rem;
+    }
+    span {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+  }
+
+  &__order,
+  &__confirmation {
+    scroll-margin-top: 110px;
+  }
+  &__order {
+    border-color: #bfcfc7;
+    box-shadow: 0 4px 16px #121b200d;
+    fieldset {
+      min-width: 0;
+      margin: 16px 0;
+      padding: 0;
+      border: 0;
+    }
+    legend {
+      padding: 0;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+    input:not([type="checkbox"]),
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 10px;
+      color: inherit;
+      font: inherit;
+      background: #fff;
+      border: 1px solid var(--map-border);
+      border-radius: 10px;
+      &[aria-invalid="true"] {
+        border-color: $delete;
+        background: #fff6f6;
+      }
+    }
+    textarea {
+      resize: vertical;
+    }
+    [role="alert"] {
+      color: #962923;
+      font-weight: 600;
+    }
+  }
+
+  &__products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    &:has(> :only-child) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    gap: 16px;
+  }
+
+  &__product,
+  &__summary {
+    min-width: 0;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid var(--map-border);
+    border-radius: 14px;
+  }
+
+  &__product {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 5px 14px #121b200d;
+  }
+  &__product-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    h3 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    strong {
+      color: var(--map-accent);
+    }
+    p {
+      color: $textPrimary;
+      font-size: 0.94rem;
+    }
+  }
+  &__gallery {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    background: $greyLight;
+    touch-action: pan-y;
+    button {
+      position: absolute;
+      top: 50%;
+      translate: 0 -50%;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: $bgFooter;
+      box-shadow: 0 3px 10px #121b2033;
+      cursor: pointer;
+      &:hover {
+        background: $limeGreen;
+      }
+    }
+  }
+  &__slides {
+    display: flex;
+    height: 100%;
+    transition: transform 240ms ease;
+    img {
+      display: block;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  &__previous {
+    left: 8px;
+  }
+  &__next {
+    right: 8px;
+  }
+  &__photo-count {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: $bgFooter;
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  &__quantity {
+    display: grid;
+    grid-template-columns: 42px 42px 42px;
+    align-items: center;
+    align-self: start;
+    margin-top: auto;
+    border: 1px solid var(--map-border);
+    border-radius: 999px;
+    background: $bg;
+    button {
+      display: grid;
+      place-items: center;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: $limeGreen;
+      color: $bgFooter;
+      cursor: pointer;
+      &:hover:not(:disabled) {
+        background: $limeGreenHover;
+      }
+      &:disabled {
+        background: transparent;
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+    input[type="number"] {
+      appearance: textfield;
+      text-align: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-weight: 700;
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+    }
+  }
+
+  &__checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__note {
+    grid-column: 1 / -1;
+  }
+  &__delivery {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    svg {
+      flex: 0 0 auto;
+      color: var(--map-accent);
+    }
+  }
+  &__field {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    min-width: 0;
+  }
+  &__field label {
+    display: block;
+    font-weight: 600;
+  }
+  &__required,
+  &__field-error {
+    color: $delete;
+  }
+  &__field-error {
+    display: block;
+  }
+  &__field-hint {
+    color: $textPrimary;
+  }
+  &__summary {
+    margin: 16px 0;
+    ul {
+      padding-inline-start: 20px;
+    }
+    dl > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    dd {
+      margin: 0;
+    }
+    dl > div:last-child {
+      border-top: 1px solid var(--map-border);
+      font-weight: 700;
+    }
+  }
+
+  label#{&}__consent {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 16px 0;
+    input {
+      flex: 0 0 auto;
+      accent-color: var(--map-accent);
+    }
+    input[aria-invalid="true"] {
+      outline: 1px solid $delete;
+      outline-offset: 2px;
+    }
+  }
+
+  &__action,
+  a#{&}__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: $greenHover;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    &:hover {
+      background: #17634a;
+    }
+    &:disabled {
+      opacity: 0.68;
+      cursor: default;
+    }
+  }
+
+  @media (max-width: 650px) {
+    &__checkout,
+    &__fields,
+    &__products {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    &__banner::before {
+      background: linear-gradient(
+        0deg,
+        #101b20fa 2%,
+        #101b20d9 48%,
+        #101b2045 100%
+      );
+    }
+  }
+}

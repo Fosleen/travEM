@@ -24,6 +24,7 @@ export interface ButtonProps {
 }
 
 export interface InputProps {
+  maxLength?: number;
   type?: HTMLInputTypeAttribute;
   label?: string;
   value?: string | number;
@@ -38,6 +39,7 @@ export interface InputProps {
 }
 
 export interface TextareaProps {
+  maxLength?: number;
   label?: string;
   name: string;
   placeholder: string;
@@ -56,6 +58,9 @@ export interface SearchProps {
 }
 
 export interface DropdownProps {
+  selectedValue?: string | number | null;
+  appendTo?: "self" | HTMLElement;
+  filterInputAutoFocus?: boolean;
   success?: boolean;
   error?: boolean;
   label?: string;
@@ -104,6 +109,7 @@ export interface GalleryImage {
 }
 
 export interface HomepageData {
+  hero_image_crop?: import("@/utils/heroImageCrop").HeroImageCrop | null;
   id: number;
   hero_image_url: string;
   banner_image_url: string;
@@ -318,6 +324,7 @@ export interface HorizontalPostItemBigProps {
 
 export interface AirportCityData {
   id: number;
+  iata_codes?: string[] | null;
   name: string;
   flag_url: string;
   is_in_croatia: boolean;
@@ -354,6 +361,7 @@ export interface PaginationProps {
 
 export interface SidebarMenuItemProps {
   text: string;
+  href?: string;
 }
 
 export interface ItemsPerPageSelectorProps {

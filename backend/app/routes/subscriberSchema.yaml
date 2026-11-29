@@ -18,6 +18,17 @@ components:
             subscribers24hours:
               type: number
               example: 1
+            signupSources30days:
+              type: object
+              additionalProperties:
+                type: integer
+                minimum: 0
+              example:
+                footer: 8
+                popup: 6
+                article_banner: 7
+                flight_page: 2
+                unknown: 3
     SubscribersNotFoundResponse:
       properties:
         error:

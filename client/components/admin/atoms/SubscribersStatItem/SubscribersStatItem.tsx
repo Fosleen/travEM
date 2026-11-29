@@ -4,7 +4,7 @@ const SubscribersStatItem = ({
   data,
   text,
 }: {
-  data: number;
+  data?: number;
   text: string;
 }) => {
   return (

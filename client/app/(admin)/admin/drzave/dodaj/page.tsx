@@ -9,6 +9,7 @@ import { notifySuccess } from "@/components/atoms/Toast/Toast";
 import Swal from "sweetalert2";
 import Modal from "@/components/atoms/Modal";
 import Button from "@/components/atoms/Button";
+import ClimateImport from "@/components/admin/organisms/ClimateImport";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import UnsavedChangesGuard, {
   confirmDiscardChanges,
@@ -92,13 +93,13 @@ const AddCountry = () => {
         confirmButtonText: "Da, objavi!",
       }).then(async (result) => {
         const selectedCountry = countries.find(
-          (el) => el.id == values.country_name
+          (el) => el.id == values.country_name,
         );
 
         if (result.isConfirmed && selectedCountry) {
           const bestTimeToVisitPayload = prepareBestTimeToVisitPayload(
             values,
-            selectedCountry
+            selectedCountry,
           );
 
           const countryLanguagePayload = prepareCountryLanguagePayload(values);
@@ -110,7 +111,7 @@ const AddCountry = () => {
             flagImage,
             values.country_continent,
             values.country_color,
-            bestTimeToVisitPayload
+            bestTimeToVisitPayload,
           );
 
           console.log("countryResponse", countryResponse);
@@ -119,7 +120,7 @@ const AddCountry = () => {
             countryResponse.id,
             countryLanguagePayload.language_name,
             countryLanguagePayload.is_active,
-            countryLanguagePayload.phrases
+            countryLanguagePayload.phrases,
           );
 
           values.specificities.map(async (el, index) => {
@@ -127,7 +128,7 @@ const AddCountry = () => {
               el.title,
               countryResponse.id,
               el.items,
-              specificityImages[index]
+              specificityImages[index],
             );
           });
 
@@ -137,13 +138,13 @@ const AddCountry = () => {
                 el.characteristic_title,
                 el.characteristic_description,
                 countryResponse.id,
-                el.characteristic_icon
-              )
+                el.characteristic_icon,
+              ),
           );
 
           values.videos.map(
             async (el) =>
-              await addVideo(el.video_url, null, null, countryResponse.id)
+              await addVideo(el.video_url, null, null, countryResponse.id),
           );
 
           router.push("/admin/drzave");
@@ -172,7 +173,7 @@ const AddCountry = () => {
   const handleDeleteImage = (
     type: string,
     imageIndex?: number,
-    specificityIndex?: number
+    specificityIndex?: number,
   ) => {
     deleteCountryImage({
       type,
@@ -328,7 +329,7 @@ const AddCountry = () => {
                           setFieldValue(`country_name`, value.id);
                           setFieldValue(
                             "best_time_to_visit.title",
-                            getDefaultBestTimeTitle(value.name)
+                            getDefaultBestTimeTitle(value.name),
                           );
                         }}
                         selectedValue={values.country_name}
@@ -540,7 +541,7 @@ const AddCountry = () => {
                               circle
                               onClick={() => {
                                 regionArrayHelpers.push(
-                                  getDefaultBestTimeRegion(regions.length + 1)
+                                  getDefaultBestTimeRegion(regions.length + 1),
                                 );
                               }}
                             >
@@ -602,6 +603,7 @@ const AddCountry = () => {
                               </div>
 
                               <div className="add-country-best-time-table">
+                                <ClimateImport regionIndex={regionIndex} />
                                 <div className="add-country-best-time-row add-country-best-time-row-head">
                                   <div>Mjesec</div>
                                   <div>Prosj. temp. °C</div>
@@ -702,7 +704,10 @@ const AddCountry = () => {
                     </div>
 
                     {countryLanguagePhraseLabels.map((item, index) => (
-                      <div className="add-country-language-row" key={item.order_index}>
+                      <div
+                        className="add-country-language-row"
+                        key={item.order_index}
+                      >
                         <div className="add-country-language-label">
                           {item.order_index}. {item.label}
                         </div>
@@ -770,7 +775,7 @@ const AddCountry = () => {
                                         onChange={(value) => {
                                           setFieldValue(
                                             `characteristics.${index}.characteristic_icon`,
-                                            value.id
+                                            value.id,
                                           );
                                         }}
                                         selectedValue={
@@ -810,7 +815,7 @@ const AddCountry = () => {
                                         className="error-message"
                                       />
                                     </div>
-                                  )
+                                  ),
                                 )
                               : null}
                           </div>
@@ -870,7 +875,7 @@ const AddCountry = () => {
                                               ? specificityItems.map(
                                                   (
                                                     _specificityItem,
-                                                    itemIndex
+                                                    itemIndex,
                                                   ) => (
                                                     <div
                                                       className="add-country-specificities-item"
@@ -906,7 +911,7 @@ const AddCountry = () => {
                                                         onClick={() => {
                                                           handleDeleteSpecificityItem(
                                                             subarrayHelpers,
-                                                            itemIndex
+                                                            itemIndex,
                                                           );
                                                         }}
                                                       >
@@ -916,7 +921,7 @@ const AddCountry = () => {
                                                         />
                                                       </div>
                                                     </div>
-                                                  )
+                                                  ),
                                                 )
                                               : null}
 
@@ -926,7 +931,7 @@ const AddCountry = () => {
                                                 primary
                                                 onClick={() => {
                                                   handleAddSpecificityItem(
-                                                    subarrayHelpers
+                                                    subarrayHelpers,
                                                   );
                                                 }}
                                               >
@@ -953,7 +958,7 @@ const AddCountry = () => {
                                                           handleDeleteImage(
                                                             "spec",
                                                             imageIndex,
-                                                            index
+                                                            index,
                                                           );
                                                         }}
                                                       >
@@ -977,9 +982,11 @@ const AddCountry = () => {
                                                       <div
                                                         className="add-country-item"
                                                         onClick={() => {
-                                                          toggleDialog(dialogRef);
+                                                          toggleDialog(
+                                                            dialogRef,
+                                                          );
                                                           setSelectedSpecificityImage(
-                                                            [imageIndex, index]
+                                                            [imageIndex, index],
                                                           );
                                                           setImageType("spec");
                                                         }}
@@ -992,7 +999,7 @@ const AddCountry = () => {
                                                       </div>
                                                     )}
                                                   </div>
-                                                )
+                                                ),
                                               )}
                                             </div>
 
@@ -1060,7 +1067,7 @@ const AddCountry = () => {
                                         onClick={() => {
                                           handleDeleteVideo(
                                             arrayHelpers,
-                                            index
+                                            index,
                                           );
                                         }}
                                       >

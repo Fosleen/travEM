@@ -7,6 +7,9 @@ import ArticleHero from "@/components/user/molecules/ArticleHero";
 import ArticleTableOfContents from "@/components/user/molecules/ArticleTableOfContents";
 import "./Article.scss";
 import ArticleReadMore from "@/components/user/atoms/ArticleReadMore";
+import { isReadMoreSection } from "@/utils/articleReadMore.mjs";
+import ArticleDestinationPoll from "@/components/user/molecules/ArticleDestinationPoll/ArticleDestinationPoll";
+import { pollInsertIndex } from "@/utils/articlePoll.mjs";
 import CountryPlaces from "@/components/user/molecules/CountryPlaces";
 import React, { useMemo, useState } from "react";
 import { useEffect } from "react";
@@ -24,6 +27,11 @@ import ArticleComments from "@/components/user/molecules/ArticleComments";
 import { toUrlSlug } from "@/utils/url";
 import DomagoPartnerBanner from "@/components/user/molecules/DomagoPartnerBanner/DomagoPartnerBanner";
 import { getDomagoPartnerBanner } from "@/utils/domagoPartnerBanner";
+import {
+  MyTravelMapBanner,
+  MyTravelMapOrder,
+  useMyTravelMap,
+} from "./MyTravelMap";
 
 interface ArticleProps {
   initialArticle: any;
@@ -47,7 +55,7 @@ const findDomagoInsertIndex = (
   targetIndex: number,
   sectionsLength: number,
   newsletterIndex: number,
-  usedIndexes: number[] = []
+  usedIndexes: number[] = [],
 ) => {
   const isSuitable = (index: number) =>
     index >= 0 &&
@@ -68,7 +76,7 @@ const findDomagoInsertIndex = (
 
 const getDomagoInsertIndexes = (
   sectionsLength: number,
-  newsletterIndex: number
+  newsletterIndex: number,
 ) => {
   if (sectionsLength <= 0) return [];
   if (sectionsLength <= 6) return [sectionsLength - 1];
@@ -78,7 +86,7 @@ const getDomagoInsertIndexes = (
       findDomagoInsertIndex(
         Math.floor(sectionsLength * 0.3),
         sectionsLength,
-        newsletterIndex
+        newsletterIndex,
       ),
     ];
   }
@@ -86,13 +94,13 @@ const getDomagoInsertIndexes = (
   const firstIndex = findDomagoInsertIndex(
     Math.floor(sectionsLength * 0.35),
     sectionsLength,
-    newsletterIndex
+    newsletterIndex,
   );
   const secondIndex = findDomagoInsertIndex(
     Math.floor(sectionsLength * 0.75),
     sectionsLength,
     newsletterIndex,
-    [firstIndex]
+    [firstIndex],
   );
 
   return [firstIndex, secondIndex];
@@ -101,20 +109,46 @@ const getDomagoInsertIndexes = (
 const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
   const router = useRouter();
   const articleContent = initialArticle;
+  const destinationPollIndex = useMemo(
+    () => pollInsertIndex(articleContent.sections || []),
+    [articleContent.sections],
+  );
   const countryPlaces = initialCountryPlaces;
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [domagoConfig, setDomagoConfig] = useState(null);
-  const usesDomagoPartner = parseBooleanValue(articleContent?.domagoPartnerEnabled);
+  const usesDomagoPartner = parseBooleanValue(
+    articleContent?.domagoPartnerEnabled,
+  );
+  const travelMap = useMyTravelMap(
+    articleContent.id,
+    parseBooleanValue(articleContent.myTravelMapEnabled),
+  );
+  const travelMapOrder = travelMap.offer && (
+    <MyTravelMapOrder
+      key={articleContent.id}
+      articleId={articleContent.id}
+      offer={travelMap.offer}
+      updateOffer={travelMap.updateOffer}
+    />
+  );
+  const lastBodySection = (articleContent.sections || []).reduce(
+    (last, section, index) =>
+      isReadMoreSection(section, section.section_images || []) ? last : index,
+    -1,
+  );
 
   useEffect(() => {
-    if (usesDomagoPartner) getDomagoPartnerBanner().then(setDomagoConfig).catch(console.error);
+    if (usesDomagoPartner)
+      getDomagoPartnerBanner().then(setDomagoConfig).catch(console.error);
   }, [usesDomagoPartner]);
 
   const renderSupportBanner = () =>
-    usesDomagoPartner
-      ? domagoConfig && <DomagoPartnerBanner config={domagoConfig} />
-      : <ArticleSupportCallToAction />;
+    usesDomagoPartner ? (
+      domagoConfig && <DomagoPartnerBanner config={domagoConfig} />
+    ) : (
+      <ArticleSupportCallToAction />
+    );
 
   const sectionsLength = articleContent?.sections?.length || 0;
 
@@ -125,13 +159,13 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
   const handlePlaceClick = () => {
     router.push(
       `/destinacija/${toUrlSlug(articleContent.country.name)}/${toUrlSlug(
-        articleContent.place.name
-      )}`
+        articleContent.place.name,
+      )}`,
     );
   };
 
   const galleryImages = articleContent?.gallery_images?.filter(
-    (image) => image.url
+    (image) => image.url,
   );
 
   const newsletterInsertIndex = useMemo(() => {
@@ -144,7 +178,7 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
 
   const domagoInsertIndexes = useMemo(
     () => getDomagoInsertIndexes(sectionsLength, newsletterInsertIndex),
-    [sectionsLength, newsletterInsertIndex]
+    [sectionsLength, newsletterInsertIndex],
   );
 
   const shouldShowBottomNewsletter = sectionsLength >= 10;
@@ -219,7 +253,10 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
               <h4 onClick={handlePlaceClick} className="article-location-text">
                 {articleContent.place && `${articleContent.place.name}, `}
               </h4>
-              <h4 onClick={handleCountryClick} className="article-location-text">
+              <h4
+                onClick={handleCountryClick}
+                className="article-location-text"
+              >
                 {articleContent.country.name}
               </h4>
             </div>
@@ -227,13 +264,25 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
         </div>
       </div>
 
-      <ArticleTableOfContents article={articleContent} key={articleContent.id} />
+      <ArticleTableOfContents
+        article={articleContent}
+        key={articleContent.id}
+      />
 
       <div className="toc-dropup-sentinel" />
 
       <ArticleTableOfContentsDropUp article={articleContent} />
 
       <div className="article-content">
+        {travelMap.offer && <MyTravelMapBanner offer={travelMap.offer} />}
+        {Number(articleContent.articleTypeId) === 2 &&
+          !(articleContent.sections || []).length && (
+            <ArticleDestinationPoll
+              key={articleContent.id}
+              articleId={articleContent.id}
+            />
+          )}
+        {lastBodySection === -1 && travelMapOrder}
         {articleContent?.sections?.map((section, index) => (
           <React.Fragment key={index}>
             <ArticleFragment
@@ -250,8 +299,24 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
               showCountryLanguage={shouldShowSectionCountryLanguage(section)}
               countryLanguageCountryId={articleContent?.country?.id}
             />
+            {index === lastBodySection && travelMapOrder}
 
-            {section.link_title !== "" && <ArticleReadMore section={section} />}
+            {section.link_title !== "" && (
+              <ArticleReadMore
+                section={section}
+                featured={
+                  Number(articleContent.articleTypeId) === 2 &&
+                  isReadMoreSection(section, section.section_images || [])
+                }
+              />
+            )}
+            {Number(articleContent.articleTypeId) === 2 &&
+              index === destinationPollIndex && (
+                <ArticleDestinationPoll
+                  key={articleContent.id}
+                  articleId={articleContent.id}
+                />
+              )}
 
             {index === newsletterInsertIndex && (
               <ArticleNewsletterCallToAction />
@@ -260,7 +325,8 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
             {shouldShowInlineSupport &&
               (usesDomagoPartner
                 ? domagoInsertIndexes.includes(index)
-                : index === supportInsertIndex) && renderSupportBanner()}
+                : index === supportInsertIndex) &&
+              renderSupportBanner()}
           </React.Fragment>
         ))}
 
@@ -270,7 +336,7 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
 
         <ArticleFragment article={articleContent} />
       </div>
-      
+
       <ArticleComments articleId={articleContent.id} />
 
       <div className="article-gallery-text-wrapper">
@@ -288,7 +354,10 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
               <h4 onClick={handlePlaceClick} className="article-location-text">
                 {articleContent.place && `${articleContent.place.name}, `}
               </h4>
-              <h4 onClick={handleCountryClick} className="article-location-text">
+              <h4
+                onClick={handleCountryClick}
+                className="article-location-text"
+              >
                 {articleContent.country.name}
               </h4>
             </div>

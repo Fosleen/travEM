@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import { apiUrl } from "./api";
+import { articleResponse } from "./articleResponse";
 
 // Helper function to get token (only on client side)
 const getToken = () => {
@@ -15,17 +16,17 @@ const getToken = () => {
 export async function getArticleById(
   id: number,
   noCache: boolean = false,
-  includeScheduled: boolean = noCache
+  includeScheduled: boolean = noCache,
 ) {
   try {
-   // console.log(`Fetching article ${id} from ${apiUrl}/articles/${id}`);
+    // console.log(`Fetching article ${id} from ${apiUrl}/articles/${id}`);
     const token = getToken();
     const includeScheduledQuery = includeScheduled
       ? "&includeScheduled=true"
       : "";
 
     const response = await fetch(
-      `${apiUrl}/articles/${id}?noCache=${noCache}${includeScheduledQuery}`,
+      `${apiUrl}/articles/${includeScheduled && token ? "manage/" : ""}${id}?noCache=${noCache}${includeScheduledQuery}`,
       {
         cache: "no-store",
         headers: {
@@ -34,7 +35,7 @@ export async function getArticleById(
             ? { Authorization: `Bearer ${token}` }
             : {}),
         },
-      }
+      },
     );
 
     if (!response.ok) {
@@ -44,8 +45,8 @@ export async function getArticleById(
       return { error: true, message: errorText };
     }
 
-    const data = await response.json();
-   // console.log("Article fetched successfully:", data.title);
+    const data = await articleResponse(response);
+    // console.log("Article fetched successfully:", data.title);
     return data;
   } catch (error) {
     console.error("Fetch error:", error);
@@ -56,14 +57,14 @@ export async function getArticleById(
 export async function getArticlesByType(
   page = 1,
   pageSize = 8,
-  article_type: number
+  article_type: number,
 ) {
   try {
     const response = await fetch(
       `${apiUrl}/articles?page=${page}&pageSize=${pageSize}&articleType=${article_type}`,
       {
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -85,12 +86,15 @@ export async function getRecommendedArticles(id: number, type: string) {
       `${apiUrl}/articles/recommended/${id}?type=${type}`,
       {
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.warn("Homepage articles are temporarily unavailable:", errorData.error);
+      console.warn(
+        "Homepage articles are temporarily unavailable:",
+        errorData.error,
+      );
       return [];
     }
 
@@ -105,13 +109,13 @@ export async function getArticlesByName(
   name: string,
   page = 1,
   pageSize = 12,
-  includeScheduled: boolean = false
+  includeScheduled: boolean = false,
 ) {
   try {
     const token = getToken();
 
     const response = await fetch(
-      `${apiUrl}/articles/search/${name}?page=${page}&pageSize=${pageSize}${
+      `${apiUrl}/articles/${includeScheduled ? "manage" : `search/${encodeURIComponent(name)}`}?search=${encodeURIComponent(name)}&page=${page}&pageSize=${pageSize}${
         includeScheduled ? "&includeScheduled=true" : ""
       }`,
       {
@@ -121,8 +125,12 @@ export async function getArticlesByName(
               Authorization: `Bearer ${token}`,
             }
           : undefined,
-      }
+      },
     );
+
+    if (!includeScheduled && response.status === 404) {
+      return { data: [], total: 0, totalPages: 0 };
+    }
 
     if (!response.ok) {
       const errorData = await response.json();
@@ -141,13 +149,13 @@ export async function getArticles(
   page = 1,
   pageSize = 12,
   articleType: number | null = null,
-  includeScheduled: boolean = false
+  includeScheduled: boolean = false,
 ) {
   try {
     const token = getToken();
 
     const response = await fetch(
-      `${apiUrl}/articles?page=${page}&pageSize=${pageSize}&articleType=${articleType}${
+      `${apiUrl}/articles${includeScheduled ? "/manage" : ""}?page=${page}&pageSize=${pageSize}&articleType=${articleType}${
         includeScheduled ? "&includeScheduled=true" : ""
       }`,
       {
@@ -158,7 +166,7 @@ export async function getArticles(
                 Authorization: `Bearer ${token}`,
               }
             : undefined,
-      }
+      },
     );
 
     if (!response.ok) {
@@ -180,7 +188,7 @@ export async function getTipsFeaturedArticle(articleTypeId: number) {
       `${apiUrl}/articles/tips-featured/${articleTypeId}`,
       {
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -212,7 +220,7 @@ export async function getHomepageArticles(noCache: boolean = false) {
               Authorization: `Bearer ${token}`,
             }
           : undefined,
-      }
+      },
     );
 
     if (!response.ok) {
@@ -230,14 +238,14 @@ export async function getHomepageArticles(noCache: boolean = false) {
 
 export async function getFavoriteArticleByCountry(
   id: number,
-  noCache: boolean = false
+  noCache: boolean = false,
 ) {
   try {
     const response = await fetch(
       `${apiUrl}/articles/country/top/${id}?noCache=${noCache}`,
       {
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -272,7 +280,8 @@ export async function addArticle(
   domago_partner_enabled: boolean = false,
   publish_at?: string | null,
   publish_timezone?: string,
-  notify_subscribers_on_publish?: boolean
+  notify_subscribers_on_publish?: boolean,
+  my_travel_map_enabled?: boolean,
 ) {
   const token = getToken();
   const requestBody = {
@@ -292,6 +301,7 @@ export async function addArticle(
     is_far_destination,
     is_tips_featured,
     domago_partner_enabled,
+    ...(my_travel_map_enabled !== undefined ? { my_travel_map_enabled } : {}),
     ...(publish_at !== undefined ? { publish_at } : {}),
     ...(publish_timezone !== undefined ? { publish_timezone } : {}),
     ...(notify_subscribers_on_publish !== undefined
@@ -309,7 +319,7 @@ export async function addArticle(
     body: JSON.stringify(requestBody),
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -321,7 +331,7 @@ export async function addArticle(
 
 export async function updateOrCreateTopHomepageArticles(
   articleIds: Array<number>,
-  specialTypeId: number
+  specialTypeId: number,
 ) {
   const token = getToken();
 
@@ -337,7 +347,7 @@ export async function updateOrCreateTopHomepageArticles(
     }),
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -365,7 +375,8 @@ export async function updateArticle(
   domago_partner_enabled: boolean = false,
   publish_at?: string | null,
   publish_timezone?: string,
-  notify_subscribers_on_publish?: boolean
+  notify_subscribers_on_publish?: boolean,
+  my_travel_map_enabled?: boolean,
 ) {
   const requestBody = {
     title,
@@ -382,6 +393,7 @@ export async function updateArticle(
     is_far_destination,
     is_tips_featured,
     domago_partner_enabled,
+    ...(my_travel_map_enabled !== undefined ? { my_travel_map_enabled } : {}),
     ...(publish_at !== undefined ? { publish_at } : {}),
     ...(publish_timezone !== undefined ? { publish_timezone } : {}),
     ...(notify_subscribers_on_publish !== undefined
@@ -401,14 +413,14 @@ export async function updateArticle(
     body: JSON.stringify(requestBody),
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
     return data.error;
   }
 
- // console.log("data", data);
+  // console.log("data", data);
 
   return data;
 }
@@ -423,7 +435,7 @@ export async function deleteArticleById(id: number) {
     method: "DELETE",
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -448,7 +460,7 @@ export async function createTopCountryArticle(articleId: number) {
     }),
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -470,7 +482,7 @@ export async function removeTopCountryArticle(articleId: number) {
     method: "DELETE",
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -491,9 +503,10 @@ export async function createTopPlaceArticle(articleId: number) {
     method: "PUT",
     body: JSON.stringify({ article_id: articleId }),
   });
-  const data = await response.json();
+  const data = await articleResponse(response);
 
-  if (!response.ok) throw new Error(data.error || "Istaknuti članak nije spremljen.");
+  if (!response.ok)
+    throw new Error(data.error || "Istaknuti članak nije spremljen.");
   return data;
 }
 
@@ -510,8 +523,9 @@ export async function removeTopPlaceArticle(articleId: number) {
 
   if (response.status === 404) return {};
 
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Istaknuti članak nije uklonjen.");
+  const data = await articleResponse(response);
+  if (!response.ok)
+    throw new Error(data.error || "Istaknuti članak nije uklonjen.");
   return data;
 }
 
@@ -522,7 +536,7 @@ export async function getArticleBySlug(slug: string) {
       {
         cache: "no-store",
         headers: { Accept: "application/json" },
-      }
+      },
     );
 
     if (!response.ok) {

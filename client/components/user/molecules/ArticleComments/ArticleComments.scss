@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "@/utils/theme.scss" as *;
 
 .article-comments {
@@ -128,7 +129,9 @@
     color: #fff;
     font-weight: 800;
     cursor: pointer;
-    transition: background 180ms ease, box-shadow 180ms ease,
+    transition:
+      background 180ms ease,
+      box-shadow 180ms ease,
       transform 180ms ease;
 
     &:hover:not(:disabled) {
@@ -206,6 +209,24 @@
     color: $grey;
     line-height: 1.65;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    a {
+      color: $lightBlue;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+      transition: color 150ms ease;
+
+      &:hover,
+      &:focus-visible {
+        color: color.scale($lightBlue, $lightness: -35%);
+        text-decoration-thickness: 0.12em;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
   }
 }
 
@@ -264,8 +285,11 @@
   button:not(.article-comment-like-button) {
     border-radius: 6px;
     padding: 6px 8px;
-    transition: background-color 180ms ease, color 180ms ease,
-      box-shadow 180ms ease, transform 180ms ease;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
 
     &:hover:not(:disabled) {
       background: rgba($green, 0.1);
@@ -381,4 +405,12 @@
   @media screen and ($tablet) {
     padding-left: 24px;
   }
+}
+
+.article-comments-honeypot {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }

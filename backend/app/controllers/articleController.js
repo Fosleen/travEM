@@ -1,4 +1,8 @@
 import {
+  isArticlePublicationTime,
+  publicationHoursError,
+} from "../utils/articlePublicationHours.js";
+import {
   clearCache,
   clearCacheByPattern,
   getOrSetCache,
@@ -6,8 +10,9 @@ import {
 import articleService from "../services/articleService.js";
 import videoService from "../services/videoService.js";
 import jwt from "jsonwebtoken";
+import db from "../models/index.js";
 
-const canIncludeScheduledArticles = (req) => {
+const canIncludeScheduledArticles = async (req) => {
   if (req.query.includeScheduled !== "true") {
     return false;
   }
@@ -19,8 +24,12 @@ const canIncludeScheduledArticles = (req) => {
   }
 
   try {
-    jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET_KEY);
-    return true;
+    const decoded = jwt.verify(
+      authHeader.split(" ")[1],
+      process.env.JWT_SECRET_KEY,
+    );
+    const user = await db.models.User.findByPk(decoded.id);
+    return Number(user?.is_admin) === 1;
   } catch (error) {
     return false;
   }
@@ -32,13 +41,13 @@ class ArticleController {
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.pageSize) || 12;
       const articleType = parseInt(req.query.articleType) || null;
-      const includeScheduled = canIncludeScheduledArticles(req);
+      const includeScheduled = await canIncludeScheduledArticles(req);
 
       const response = await articleService.getArticles(
         page,
         pageSize,
         articleType,
-        includeScheduled
+        includeScheduled,
       );
 
       if (!response || response.data.length === 0 || response.total === 0) {
@@ -55,9 +64,8 @@ class ArticleController {
     try {
       const { articleTypeId } = req.params;
 
-      const response = await articleService.getTipsFeaturedArticle(
-        articleTypeId
-      );
+      const response =
+        await articleService.getTipsFeaturedArticle(articleTypeId);
 
       if (!response) {
         res.status(404).json({ error: "No featured tips article found" });
@@ -74,13 +82,13 @@ class ArticleController {
       const { name } = req.params;
       const page = parseInt(req.query.page) || 1;
       const pageSize = parseInt(req.query.pageSize) || 200;
-      const includeScheduled = canIncludeScheduledArticles(req);
+      const includeScheduled = await canIncludeScheduledArticles(req);
 
       const response = await articleService.getArticleBySearchTerm(
         name,
         page,
         pageSize,
-        includeScheduled
+        includeScheduled,
       );
 
       if (!response || response.length == 0 || response.total === 0) {
@@ -97,16 +105,22 @@ class ArticleController {
     try {
       const useCache = req.query.noCache !== "true";
       const { id } = req.params;
-      const includeScheduled = canIncludeScheduledArticles(req);
-      const cacheKey = includeScheduled ? `article:${id}:admin` : `article:${id}`;
+      const includeScheduled = await canIncludeScheduledArticles(req);
+      const cacheKey = includeScheduled
+        ? `article:${id}:admin`
+        : `article:${id}`;
 
-      const response = await getOrSetCache(
+      let response = await getOrSetCache(
         cacheKey,
         async () => {
           return await articleService.getArticleById(id, includeScheduled);
         },
-        useCache
+        useCache,
       );
+      if (response?.user && response.user.is_admin === undefined) {
+        await clearCache(cacheKey);
+        response = await articleService.getArticleById(id, includeScheduled);
+      }
 
       if (!response || response.length == 0) {
         res
@@ -124,16 +138,23 @@ class ArticleController {
     try {
       const useCache = req.query.noCache !== "true";
       const { slug } = req.params;
-      const includeScheduled = canIncludeScheduledArticles(req);
+      const includeScheduled = await canIncludeScheduledArticles(req);
       const cacheKey = includeScheduled
         ? `article-slug:${slug}:admin`
         : `article-slug:${slug}`;
 
-      const response = await getOrSetCache(
+      let response = await getOrSetCache(
         cacheKey,
         () => articleService.getArticleBySlug(slug, includeScheduled),
-        useCache
+        useCache,
       );
+      if (response?.user && response.user.is_admin === undefined) {
+        await clearCache(cacheKey);
+        response = await articleService.getArticleBySlug(
+          slug,
+          includeScheduled,
+        );
+      }
 
       if (!response) {
         return res.status(404).json({ error: "Article not found" });
@@ -146,6 +167,8 @@ class ArticleController {
   }
 
   async addArticle(req, res) {
+    if (req.body.publish_at && !isArticlePublicationTime(req.body.publish_at))
+      return res.status(400).json({ error: publicationHoursError });
     try {
       const response = await articleService.addArticle(
         req.body.title,
@@ -165,41 +188,59 @@ class ArticleController {
         req.body.domago_partner_enabled,
         req.body.publish_at,
         req.body.publish_timezone,
-        req.body.notify_subscribers_on_publish
+        req.body.notify_subscribers_on_publish,
+        Number(req.user.is_admin) !== 1,
+        req.body.my_travel_map_enabled,
       );
 
-      if (response.length == 0) {
-        res.status(400).json({ error: "Error inserting article" });
-      } else {
-        console.log(response.toJSON());
-
-        let response2;
-        if (req.body.video) {
-          response2 = await videoService.addVideo(
-            req.body.video,
-            response.toJSON().id,
-            null,
-            null
-          );
-        } else {
-          response2 = null;
-        }
-
-        if (response === undefined || response2 === undefined) {
-          res.status(500).json({ error: "Internal server error" });
-        } else {
-          await clearCacheByPattern("continent-countries:*");
-          res.status(200).json(response);
+      if (req.body.video) {
+        const video = await videoService.addVideo(
+          req.body.video,
+          response.id,
+          null,
+          null,
+        );
+        if (video === undefined) {
+          return res
+            .status(500)
+            .json({ error: "Članak je spremljen, ali video nije spremljen." });
         }
       }
+      await clearCacheByPattern("continent-countries:*");
+      return res.status(200).json(response);
     } catch (error) {
-      return res.status(500).json({ error: "Internal server error" });
+      const databaseError = error.original;
+      const tooLongColumn =
+        databaseError?.code === "ER_DATA_TOO_LONG"
+          ? databaseError.sqlMessage?.match(/for column '([a-zA-Z0-9_]+)'/)?.[1]
+          : undefined;
+      console.error("Article creation failed", {
+        name: error.name,
+        code: databaseError?.code,
+        column: tooLongColumn,
+        table: error.table,
+        fields: error.errors?.map(({ path }) => path),
+      });
+      if (error.name === "SequelizeForeignKeyConstraintError") {
+        return res.status(400).json({
+          error:
+            "Neki od povezanih podataka više nisu dostupni. Provjerite odabire u obrascu.",
+        });
+      }
+      if (error.name === "SequelizeValidationError") {
+        return res
+          .status(400)
+          .json({ error: "Provjerite obavezna polja i unesene vrijednosti." });
+      }
+      return res.status(500).json({
+        error: "Spremanje članka nije uspjelo zbog pogreške na poslužitelju.",
+      });
     }
   }
 
   async getHomepageArticles(req, res) {
     const useCache = req.query.noCache !== "true";
-    const includeScheduled = canIncludeScheduledArticles(req);
+    const includeScheduled = await canIncludeScheduledArticles(req);
     const cacheKey = includeScheduled
       ? `homepage-articles:admin`
       : `homepage-articles`;
@@ -209,7 +250,7 @@ class ArticleController {
       async () => {
         return await articleService.getHomepageArticles(includeScheduled);
       },
-      useCache
+      useCache,
     );
 
     if (response.length == 0) {
@@ -230,7 +271,7 @@ class ArticleController {
         async () => {
           return await articleService.getTopCountryArticle(id);
         },
-        useCache
+        useCache,
       );
 
       if (!response || response.length == 0) {
@@ -298,7 +339,7 @@ class ArticleController {
   async updateOrCreateTopCountryArticle(req, res) {
     try {
       const response = await articleService.updateOrCreateTopCountryArticle(
-        req.body.article_id
+        req.body.article_id,
       );
 
       if (response == "Article not found") {
@@ -323,7 +364,7 @@ class ArticleController {
   async updateOrCreateTopPlaceArticle(req, res) {
     try {
       const response = await articleService.updateOrCreateTopPlaceArticle(
-        req.body.article_id
+        req.body.article_id,
       );
 
       if (response === "Article not found") {
@@ -331,7 +372,9 @@ class ArticleController {
       }
 
       if (response === "Article place not found") {
-        return res.status(400).json({ error: "Article does not belong to a place" });
+        return res
+          .status(400)
+          .json({ error: "Article does not belong to a place" });
       }
 
       if (!response) {
@@ -347,7 +390,7 @@ class ArticleController {
   async updateOrCreateTopHomepageArticles(req, res) {
     const response = await articleService.updateOrCreateTopHomepageArticles(
       req.body.article_id,
-      req.params.specialTypeId
+      req.params.specialTypeId,
     );
 
     if (response.length == 0) {
@@ -359,6 +402,8 @@ class ArticleController {
   }
 
   async patchArticle(req, res) {
+    if (req.body.publish_at && !isArticlePublicationTime(req.body.publish_at))
+      return res.status(400).json({ error: publicationHoursError });
     try {
       const response = await articleService.patchArticle(
         req.params.id,
@@ -379,9 +424,15 @@ class ArticleController {
         req.body.domago_partner_enabled,
         req.body.publish_at,
         req.body.publish_timezone,
-        req.body.notify_subscribers_on_publish
+        req.body.notify_subscribers_on_publish,
+        req.articleTransaction,
+        req.body.my_travel_map_enabled,
       );
 
+      if (!response)
+        return res
+          .status(500)
+          .json({ error: "Spremanje članka nije uspjelo." });
       if (response === "Article not found") {
         return res
           .status(404)
@@ -404,7 +455,10 @@ class ArticleController {
   async deleteArticle(req, res) {
     try {
       const { id } = req.params;
-      const response = await articleService.deleteArticle(id);
+      const response = await articleService.deleteArticle(
+        id,
+        req.articleTransaction,
+      );
 
       if (response) {
         await clearCache(`article:${id}`);
@@ -441,10 +495,14 @@ class ArticleController {
 
   async deleteTopPlaceArticle(req, res) {
     try {
-      const response = await articleService.deleteTopPlaceArticle(req.params.id);
+      const response = await articleService.deleteTopPlaceArticle(
+        req.params.id,
+      );
 
       if (!response) {
-        return res.status(404).json({ error: "Article is not featured for a place" });
+        return res
+          .status(404)
+          .json({ error: "Article is not featured for a place" });
       }
 
       return res.status(200).json({});

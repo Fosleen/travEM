@@ -1,4 +1,5 @@
 import { apiUrl } from "./api";
+import { articleResponse } from "./articleResponse";
 
 export async function addSection(
   text: string,
@@ -10,7 +11,7 @@ export async function addSection(
   article_id: number,
   show_visa_info: boolean = false,
   show_best_time_to_visit: boolean = false,
-  show_country_language: boolean = false
+  show_country_language: boolean = false,
 ) {
   const token = localStorage.getItem("jwt");
 
@@ -35,7 +36,7 @@ export async function addSection(
     }),
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -55,7 +56,7 @@ export async function updateSection(
   icon_id: number | null,
   show_visa_info: boolean = false,
   show_best_time_to_visit: boolean = false,
-  show_country_language: boolean = false
+  show_country_language: boolean = false,
 ) {
   const token = localStorage.getItem("jwt");
 
@@ -79,7 +80,7 @@ export async function updateSection(
     }),
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);
@@ -101,7 +102,7 @@ export async function deleteSection(id: number) {
     method: "DELETE",
   });
 
-  const data = await response.json();
+  const data = await articleResponse(response);
 
   if (!response.ok) {
     console.log(data.error);

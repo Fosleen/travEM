@@ -1,0 +1,43 @@
+.subscriber-sources {
+  .subscriber-sources-layout {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.125rem;
+  }
+
+  .subscriber-sources-pie {
+    width: 180px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .subscriber-sources-color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 8px;
+    border-radius: 50%;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding: 8px 4px;
+    border-bottom: 1px solid #ddd;
+    text-align: right;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+}

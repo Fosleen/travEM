@@ -38,6 +38,18 @@
       span {
         font-weight: 800;
       }
+
+      .article-reader-label {
+        align-self: flex-start;
+        margin-top: 4px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background-color: rgba($green, 0.1);
+        color: $green;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
     }
 
     h5,
@@ -46,8 +58,14 @@
       font-weight: 600;
       padding-right: 16px;
       color: $grey;
-      text-shadow: -2px -2px 0 white, 2px -2px 0 white, -2px 2px 0 white,
-        2px 2px 0 white, -2px 0px 0 white, 2px 0px 0 white, 0px -2px 0 white,
+      text-shadow:
+        -2px -2px 0 white,
+        2px -2px 0 white,
+        -2px 2px 0 white,
+        2px 2px 0 white,
+        -2px 0px 0 white,
+        2px 0px 0 white,
+        0px -2px 0 white,
         0px 2px 0 white;
     }
   }
@@ -58,6 +76,34 @@
     right: -48px;
     width: 300px;
     overflow: hidden;
+  }
+}
+
+// Only the description wraps around the mobile photo; titles and metadata
+// remain flex items. The offsets are measured relative to the paragraph.
+@media screen and (max-width: 767px) {
+  .article-hero-container {
+    .article-hero-left > p {
+      display: flow-root;
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: none;
+
+      &::before {
+        content: "";
+        float: right;
+        width: var(--photo-exclusion-width, 252px);
+        height: max(0px, calc(var(--photo-offset-top, 0px) + 272px));
+        // A steady text edge is easier to read than a narrow, uneven contour.
+        // Allow 25–30% of the photo width; use the full width below it.
+        shape-outside: polygon(
+          0 max(0px, calc(var(--photo-offset-top, 0px) - 12px)),
+          100% max(0px, calc(var(--photo-offset-top, 0px) - 12px)),
+          100% calc(var(--photo-offset-top, 0px) + 272px),
+          0 calc(var(--photo-offset-top, 0px) + 272px)
+        );
+      }
+    }
   }
 }
 
@@ -115,9 +161,15 @@
 
       p,
       h5 {
-        text-shadow: -2px -2px 0 #f8f8f8, 0 -2px 0 #f8f8f8, 2px -2px 0 #f8f8f8,
-          2px 0 0 #f8f8f8, 2px 2px 0 #f8f8f8, 0 2px 0 #f8f8f8,
-          -2px 2px 0 #f8f8f8, -2px 0 0 #f8f8f8;
+        text-shadow:
+          -2px -2px 0 #f8f8f8,
+          0 -2px 0 #f8f8f8,
+          2px -2px 0 #f8f8f8,
+          2px 0 0 #f8f8f8,
+          2px 2px 0 #f8f8f8,
+          0 2px 0 #f8f8f8,
+          -2px 2px 0 #f8f8f8,
+          -2px 0 0 #f8f8f8;
       }
     }
 

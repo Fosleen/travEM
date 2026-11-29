@@ -1,6 +1,6 @@
-import { privateEmailConfig } from "./config.js";
+import { newsletterLambdaConfig } from "./config.js";
 import { renderNewsletterHtml } from "./newsletterHtml.js";
-import { createPrivateEmailSender } from "./smtp.js";
+import { createLambdaEmailSender } from "./lambdaDelivery.js";
 import { newsletterUnsubscribeUrl } from "./template.js";
 
 const subject = "Dobro došli na newsletter putujEM s travEM!";
@@ -80,7 +80,7 @@ export function welcomeNewsletterTemplate(email, secret, imageUrl) {
 
 export function createWelcomeNewsletterSender(
   env = process.env,
-  createTransport,
+  request,
   loadImageUrl,
 ) {
   let send;
@@ -104,7 +104,7 @@ export function createWelcomeNewsletterSender(
       env.JWT_SECRET,
       imageUrl,
     );
-    send ||= createPrivateEmailSender(privateEmailConfig(env), createTransport);
-    return send([{ address: email }], subject, content);
+    send ||= createLambdaEmailSender(newsletterLambdaConfig(env), request);
+    return send(email, subject, content);
   };
 }

@@ -5,7 +5,7 @@ import {
   getArticleScheduleInclude,
   getPublicArticleWhere,
 } from "../services/articleService.js";
-import { sendPartnerOrderEmail } from "../services/emailService.js";
+import { createPartnerOrderEmailSender } from "../services/emailService.js";
 import {
   createCommentFormToken,
   verifyCommentSubmission,
@@ -192,7 +192,7 @@ async function submitOrder(req, res, id, mode, sendEmail) {
         orderMessage(order, price, offer, article),
       );
   } catch (error) {
-    // A lost connection after DATA can leave delivery uncertain. Keep its reservation.
+    // A lost delivery response may leave the mail accepted. Keep its reservation.
     if (
       error.code === "EAUTH" ||
       (error.responseCode >= 400 && error.responseCode <= 599)
@@ -213,7 +213,7 @@ async function submitOrder(req, res, id, mode, sendEmail) {
 
 export function createMyTravelMapRouter({
   env = process.env,
-  sendEmail = sendPartnerOrderEmail,
+  sendEmail = createPartnerOrderEmailSender(env),
   localEmail = false,
 } = {}) {
   const router = express.Router();

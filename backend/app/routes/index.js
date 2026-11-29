@@ -36,6 +36,7 @@ import articleComment from "./articleCommentRoute.js";
 import airplaneTicketPromo from "./airplaneTicketPromoRoute.js";
 import popupContent from "./popupContentRoute.js";
 import footerPartner from "./footerPartnerRoute.js";
+import myTravelMap from "./myTravelMapRoute.js";
 import domagoPartnerBanner from "./domagoPartnerBannerRoute.js";
 import honeymoon from "./honeymoonRoute.js";
 
@@ -77,6 +78,7 @@ router.use("/subscribers", subscriber);
 router.use('/admin/newsletters', newsletter);
 router.use("/popup-content", popupContent);
 router.use("/footer-partners", footerPartner);
+router.use("/my-travel-map", myTravelMap);
 router.use("/domago-partner-banner", domagoPartnerBanner);
 router.use("/honeymoon", honeymoon);
 

@@ -45,6 +45,9 @@ components:
         domagoPartnerEnabled:
           type: boolean
           default: false
+        myTravelMapEnabled:
+          type: boolean
+          default: false
         article_type:
           $ref: "#/components/schemas/ArticleType"
         airport_city:
@@ -316,6 +319,9 @@ components:
           type: integer
           example: null
         domago_partner_enabled:
+          type: boolean
+          default: false
+        my_travel_map_enabled:
           type: boolean
           default: false
 

@@ -9,6 +9,7 @@ export default (sequelize, DataTypes) => {
         autoIncrement: true,
       },
       title: { type: DataTypes.STRING(100), allowNull: false },
+      myTravelMapEnabled: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       is_deal_draft: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       slug: {
         type: DataTypes.STRING(160),

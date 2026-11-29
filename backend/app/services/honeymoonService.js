@@ -1,5 +1,4 @@
 import db from "../models/index.js";
-import { sendEmail } from "./emailService.js";
 import { moderateComment } from "../utils/commentModeration.js";
 
 const OPEN_INQUIRY_LABEL = "Složimo vaš medeni mjesec zajedno - slobodan upit";
@@ -15,15 +14,6 @@ const hasGibberishEmailLocalPart = (email = "") => {
   const localPart = email.split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
   return /^(.{2,5})\1{1,}$/.test(localPart) || /(.)\1{3,}/.test(localPart) || /(?:asdf|qwer|zxcv|dfgdfg|abcabc|testtest)/.test(localPart);
 };
-const escapeHtml = (value) =>
-  (value || "")
-    .toString()
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-
 const normalizeImages = (images = []) =>
   images
     .map((image) => clean(typeof image === "string" ? image : image.image_url, 2000))
@@ -168,28 +158,6 @@ class HoneymoonService {
     }
     payload.program_name = program?.name || OPEN_INQUIRY_LABEL;
     payload.privacy_accepted_at = new Date();
-    const fullName = [payload.first_name, payload.last_name].filter(Boolean).join(" ");
-
-    const rows = [
-      ["Ime i prezime", fullName], ["Email", payload.email],
-      ["Telefon", payload.phone], ["Ideja putovanja", payload.program_name], ["Broj putnika", payload.traveler_count],
-      ["Okvirni datum", payload.approximate_date], ["Budžet", payload.estimated_budget],
-      ["Željene destinacije", payload.preferred_destinations], ["Polazni aerodrom", payload.departure_airport],
-      ["Poruka", payload.message],
-    ].filter(([, value]) => value);
-    const html = `<h2>Novi upit za organizaciju medenog mjeseca</h2><table>${rows
-      .map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`)
-      .join("")}</table>`;
-    const inquiryRecipient =
-      process.env.HONEYMOON_INQUIRY_EMAIL ||
-      process.env.FORM_INQUIRY_EMAIL ||
-      "travem.hr@gmail.com";
-    await sendEmail(
-      inquiryRecipient,
-      `Upit za medeni mjesec: ${fullName}`,
-      html,
-      { replyTo: payload.email }
-    );
     return db.models.HoneymoonInquiry.create(payload);
   }
 

@@ -277,7 +277,8 @@ export async function addArticle(
   domago_partner_enabled: boolean = false,
   publish_at?: string | null,
   publish_timezone?: string,
-  notify_subscribers_on_publish?: boolean
+  notify_subscribers_on_publish?: boolean,
+  my_travel_map_enabled?: boolean
 ) {
   const token = getToken();
   const requestBody = {
@@ -297,6 +298,7 @@ export async function addArticle(
     is_far_destination,
     is_tips_featured,
     domago_partner_enabled,
+    ...(my_travel_map_enabled !== undefined ? { my_travel_map_enabled } : {}),
     ...(publish_at !== undefined ? { publish_at } : {}),
     ...(publish_timezone !== undefined ? { publish_timezone } : {}),
     ...(notify_subscribers_on_publish !== undefined
@@ -370,7 +372,8 @@ export async function updateArticle(
   domago_partner_enabled: boolean = false,
   publish_at?: string | null,
   publish_timezone?: string,
-  notify_subscribers_on_publish?: boolean
+  notify_subscribers_on_publish?: boolean,
+  my_travel_map_enabled?: boolean
 ) {
   const requestBody = {
     title,
@@ -387,6 +390,7 @@ export async function updateArticle(
     is_far_destination,
     is_tips_featured,
     domago_partner_enabled,
+    ...(my_travel_map_enabled !== undefined ? { my_travel_map_enabled } : {}),
     ...(publish_at !== undefined ? { publish_at } : {}),
     ...(publish_timezone !== undefined ? { publish_timezone } : {}),
     ...(notify_subscribers_on_publish !== undefined

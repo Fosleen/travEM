@@ -4,7 +4,8 @@
   "description": "travem backend",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "start:my-travel-map-email": "nodemon server.js --my-travel-map-email"
   },
   "type": "module",
   "author": "",

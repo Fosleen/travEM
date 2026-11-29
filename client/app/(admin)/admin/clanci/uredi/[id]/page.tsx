@@ -149,6 +149,7 @@ const EditArticle = () => {
   const [isFarDestinationChecked, setIsFarDestinationChecked] = useState(false);
   const [isTipsFeaturedChecked, setIsTipsFeaturedChecked] = useState(false);
   const [isDomagoPartnerChecked, setIsDomagoPartnerChecked] = useState(false);
+  const [myTravelMapEnabled, setMyTravelMapEnabled] = useState(false);
   const [shouldUpdateArticleDate, setShouldUpdateArticleDate] = useState(false);
   const [isScheduleChecked, setIsScheduleChecked] = useState(false);
   const [scheduleDateTime, setScheduleDateTime] = useState("");
@@ -261,7 +262,8 @@ const EditArticle = () => {
         shouldSendSchedulePayload ? scheduleTimezone : undefined,
         shouldSendSchedulePayload
           ? (!isAdmin || isScheduleChecked) && notifySubscribersOnPublish
-          : undefined
+          : undefined,
+        isAdmin ? myTravelMapEnabled : undefined
       );
 
       console.log("✅ Article updated:", articleResponse);
@@ -652,6 +654,7 @@ const flatRemovedImages = removedSectionImages;
         setIsFarDestinationChecked(Boolean(articleData.isFarDestination));
         setIsTipsFeaturedChecked(parseBooleanValue(articleData.isTipsFeatured));
         setIsDomagoPartnerChecked(parseBooleanValue(articleData.domagoPartnerEnabled));
+        setMyTravelMapEnabled(parseBooleanValue(articleData.myTravelMapEnabled));
         const schedule = articleData.article_schedule;
         const isScheduledArticle = schedule?.publish_at && new Date(schedule.publish_at).getTime() > Date.now();
 
@@ -1726,6 +1729,12 @@ const flatRemovedImages = removedSectionImages;
                         description={"Partner banner"}
                         value={isDomagoPartnerChecked}
                         setter={setIsDomagoPartnerChecked}
+                      />
+                      <ToggleSwitch
+                        name="my-travel-map-partner"
+                        description="My Travel Map Partner Integration"
+                        value={myTravelMapEnabled}
+                        setter={setMyTravelMapEnabled}
                       />
                     </div>}
 

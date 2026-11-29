@@ -178,7 +178,8 @@ class ArticleController {
         req.body.publish_at,
         req.body.publish_timezone,
         req.body.notify_subscribers_on_publish,
-        Number(req.user.is_admin) !== 1
+        Number(req.user.is_admin) !== 1,
+        req.body.my_travel_map_enabled
       );
 
       if (req.body.video) {
@@ -395,7 +396,8 @@ class ArticleController {
         req.body.publish_at,
         req.body.publish_timezone,
         req.body.notify_subscribers_on_publish,
-        req.articleTransaction
+        req.articleTransaction,
+        req.body.my_travel_map_enabled
       );
 
       if (!response) return res.status(500).json({ error: "Spremanje članka nije uspjelo." });

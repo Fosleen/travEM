@@ -27,6 +27,7 @@ import ArticleComments from "@/components/user/molecules/ArticleComments";
 import { toUrlSlug } from "@/utils/url";
 import DomagoPartnerBanner from "@/components/user/molecules/DomagoPartnerBanner/DomagoPartnerBanner";
 import { getDomagoPartnerBanner } from "@/utils/domagoPartnerBanner";
+import { MyTravelMapBanner, MyTravelMapOrder, useMyTravelMap } from "./MyTravelMap";
 
 interface ArticleProps {
   initialArticle: any;
@@ -110,6 +111,14 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [domagoConfig, setDomagoConfig] = useState(null);
   const usesDomagoPartner = parseBooleanValue(articleContent?.domagoPartnerEnabled);
+  const travelMap = useMyTravelMap(articleContent.id, parseBooleanValue(articleContent.myTravelMapEnabled));
+  const travelMapOrder = travelMap.offer && (
+    <MyTravelMapOrder key={articleContent.id} articleId={articleContent.id} offer={travelMap.offer} updateOffer={travelMap.updateOffer} />
+  );
+  const lastBodySection = (articleContent.sections || []).reduce(
+    (last, section, index) => isReadMoreSection(section, section.section_images || []) ? last : index,
+    -1
+  );
 
   useEffect(() => {
     if (usesDomagoPartner) getDomagoPartnerBanner().then(setDomagoConfig).catch(console.error);
@@ -238,7 +247,9 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
       <ArticleTableOfContentsDropUp article={articleContent} />
 
       <div className="article-content">
+        {travelMap.offer && <MyTravelMapBanner offer={travelMap.offer} />}
         {Number(articleContent.articleTypeId) === 2 && !(articleContent.sections||[]).length && <ArticleDestinationPoll key={articleContent.id} articleId={articleContent.id}/>}
+        {lastBodySection === -1 && travelMapOrder}
         {articleContent?.sections?.map((section, index) => (
           <React.Fragment key={index}>
             <ArticleFragment
@@ -255,6 +266,7 @@ const Article = ({ initialArticle, initialCountryPlaces }: ArticleProps) => {
               showCountryLanguage={shouldShowSectionCountryLanguage(section)}
               countryLanguageCountryId={articleContent?.country?.id}
             />
+            {index === lastBodySection && travelMapOrder}
 
             {section.link_title !== "" && (
               <ArticleReadMore

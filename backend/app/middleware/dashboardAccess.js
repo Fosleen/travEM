@@ -10,6 +10,7 @@ export function dashboardAccess(req, res, next) {
     path === "/login" || path === "/subscribers" || path === "/subscribers/" ||
     /^\/articles\/\d+\/comments(?:\/\d+\/replies)?\/?$/.test(path) ||
     /^\/articles\/\d+\/destination-poll\/vote\/?$/.test(path) ||
+    /^\/my-travel-map\/\d+\/orders\/?$/.test(path) ||
     /^\/comments\/\d+\/like\/?$/.test(path) || path === "/honeymoon/inquiries"
   );
   const publicUnlike = req.method === "DELETE" && /^\/comments\/\d+\/like\/?$/.test(path);

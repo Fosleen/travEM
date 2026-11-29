@@ -136,6 +136,7 @@ const AddArticlePage = () => {
   const [isFarDestinationChecked, setIsFarDestinationChecked] = useState(false);
   const [isTipsFeaturedChecked, setIsTipsFeaturedChecked] = useState(false);
   const [isDomagoPartnerChecked, setIsDomagoPartnerChecked] = useState(false);
+  const [myTravelMapEnabled, setMyTravelMapEnabled] = useState(false);
   const [isScheduleChecked, setIsScheduleChecked] = useState(false);
   const [scheduleDateTime, setScheduleDateTime] = useState("");
   const [scheduleTimezone, setScheduleTimezone] = useState(getBrowserTimeZone());
@@ -222,7 +223,8 @@ const AddArticlePage = () => {
               isDomagoPartnerChecked,
               isScheduleChecked ? publishAt : isAdmin ? undefined : null,
               isScheduleChecked || !isAdmin ? scheduleTimezone : undefined,
-              isScheduleChecked || !isAdmin ? isNotifySubscribersChecked : undefined
+              isScheduleChecked || !isAdmin ? isNotifySubscribersChecked : undefined,
+              isAdmin ? myTravelMapEnabled : undefined
             );
 
             if (Number(values.article_type)===2 && articlePollForSave(values)) await articlePollApi(`${articleResponse.id}/destination-poll/manage`,articlePollForSave(values),true);
@@ -1373,6 +1375,12 @@ const AddArticlePage = () => {
                       description={"Partner banner"}
                       value={isDomagoPartnerChecked}
                       setter={setIsDomagoPartnerChecked}
+                    />
+                    <ToggleSwitch
+                      name="my-travel-map-partner"
+                      description="My Travel Map Partner Integration"
+                      value={myTravelMapEnabled}
+                      setter={setMyTravelMapEnabled}
                     />
                   </div>}
 

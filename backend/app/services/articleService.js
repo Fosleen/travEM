@@ -63,12 +63,12 @@ const normalizeNullableId = (value) => {
   return parsedValue;
 };
 
-const getArticleScheduleInclude = () => ({
+export const getArticleScheduleInclude = () => ({
   model: db.models.ArticleSchedule,
   required: false,
 });
 
-const getPublicArticleWhere = (additionalWhere = {}) => ({
+export const getPublicArticleWhere = (additionalWhere = {}) => ({
   ...additionalWhere,
   is_deal_draft: false,
   [Op.and]: [
@@ -543,7 +543,8 @@ class ArticleService {
     publish_at,
     publish_timezone,
     notify_subscribers_on_publish,
-    reviewRequired = false
+    reviewRequired = false,
+    myTravelMapEnabled = false
   ) {
     const transaction = await db.sequelize.transaction();
 
@@ -581,6 +582,7 @@ class ArticleService {
           airportCityId: normalizeNullableId(airport_city_id),
           isFarDestination: parseBooleanValue(is_far_destination),
           isTipsFeatured: shouldBeTipsFeatured,
+          myTravelMapEnabled: parseBooleanValue(myTravelMapEnabled),
         },
         {
           transaction,
@@ -971,7 +973,8 @@ class ArticleService {
     publish_at,
     publish_timezone,
     notify_subscribers_on_publish,
-    existingTransaction
+    existingTransaction,
+    myTravelMapEnabled
   ) {
     console.log("patchArticle");
 
@@ -1016,6 +1019,7 @@ class ArticleService {
           airportCityId: normalizeNullableId(airport_city_id),
           isFarDestination: parseBooleanValue(is_far_destination),
           isTipsFeatured: shouldBeTipsFeatured,
+          ...(myTravelMapEnabled !== undefined && { myTravelMapEnabled: parseBooleanValue(myTravelMapEnabled) }),
         },
         {
           where: { id: id },

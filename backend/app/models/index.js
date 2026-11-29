@@ -44,6 +44,7 @@ import AffiliatePartner from "./affiliatePartner.js";
 import ArticleAffiliateLink from "./articleAffiliateLink.js";
 import PopupContent from "./popupContent.js";
 import FooterPartner from "./footerPartner.js";
+import defineMyTravelMap from "./myTravelMap.js";
 import DomagoPartnerBanner from "./domagoPartnerBanner.js";
 import HoneymoonProgram from "./honeymoonProgram.js";
 import HoneymoonProgramImage from "./honeymoonProgramImage.js";
@@ -168,6 +169,7 @@ db.models.FooterPartner = FooterPartner(
   sequelizeConnection,
   Sequelize.DataTypes
 );
+db.myTravelMap = defineMyTravelMap(sequelizeConnection, Sequelize.DataTypes);
 db.models.DomagoPartnerBanner = DomagoPartnerBanner(sequelizeConnection, Sequelize.DataTypes);
 db.models.HoneymoonProgram = HoneymoonProgram(sequelizeConnection, Sequelize.DataTypes);
 db.models.HoneymoonProgramImage = HoneymoonProgramImage(sequelizeConnection, Sequelize.DataTypes);

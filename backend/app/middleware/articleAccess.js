@@ -41,6 +41,7 @@ export function authorArticleFields(req, res, next) {
     req.body.user_id = req.user.id;
     req.body.is_tips_featured = false;
     req.body.domago_partner_enabled = undefined;
+    req.body.my_travel_map_enabled = undefined;
     if (typeof req.body.title !== "string" || !req.body.title.trim() || req.body.title.length > 100 ||
         typeof req.body.description !== "string" || req.body.description.length > 100) {
       return res.status(400).json({ error: "Naslov i opis smiju imati najviše 100 znakova; naslov je obavezan." });

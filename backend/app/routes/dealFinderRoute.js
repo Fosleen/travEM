@@ -19,6 +19,7 @@ import {
   searchFlightDestinations,
   offerAirportNames,
   discoveryDestinationAllowed,
+  loadAirportCatalog,
 } from "../services/dealFinder/airports.js";
 import { dealFinderPollResults } from "../services/articlePollService.js";
 import { offerPollMatcher } from "../services/dealFinder/pollInterest.js";
@@ -31,9 +32,18 @@ router.use(async (req, res, next) => {
       return res
         .status(403)
         .json({ error: "Potreban je administratorski pristup" });
-    next();
   } catch {
-    res.status(503).json({ error: "Provjera ovlasti nije dostupna" });
+    return res.status(503).json({ error: "Provjera ovlasti nije dostupna" });
+  }
+  try {
+    await loadAirportCatalog(db.models.Airport);
+    next();
+  } catch (error) {
+    console.error(
+      "Unable to load the Deal Finder airport catalog",
+      error.message,
+    );
+    res.status(503).json({ error: "Katalog aerodroma nije dostupan" });
   }
 });
 const wrap = (fn) => async (req, res) => {

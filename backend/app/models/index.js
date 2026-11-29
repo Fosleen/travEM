@@ -28,6 +28,7 @@ import SectionIcon from "./sectionIcon.js";
 import VisaInfo from "./visaInfo.js";
 import sequelizeConnection from "../sequelize.js";
 import AirportCity from "./airportCity.js";
+import defineAirport from "./airport.js";
 import Subscriber from "./subscriber.js";
 import { defineNewsletterModels } from "./newsletter.js";
 import NewsletterWelcomeSettings from "./newsletterWelcomeSettings.js";
@@ -56,6 +57,7 @@ const db = {};
 
 db.sequelize = sequelizeConnection;
 db.models = {};
+db.models.Airport = defineAirport(sequelizeConnection, Sequelize.DataTypes);
 
 db.models.User = User(sequelizeConnection, Sequelize.DataTypes);
 db.models.ArticleType = ArticleType(sequelizeConnection, Sequelize.DataTypes);

@@ -33,6 +33,7 @@ import {
   discoveryQueryCount,
 } from "./searchRules.js";
 import {
+  loadAirportCatalog,
   airportByCode,
   airportCityGroup,
   routeDestinations,
@@ -343,6 +344,7 @@ export async function startSearch(
   userId,
   { key, source = "manual" } = {},
 ) {
+  await loadAirportCatalog(db.models.Airport);
   input = normalizeSearch(input);
   if (input.mode === "hotels")
     input = hotelSearchInput(

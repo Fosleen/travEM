@@ -1,7 +1,3 @@
-import { readFileSync } from "node:fs";
-const catalog = JSON.parse(
-  readFileSync(new URL("../../data/airports.json", import.meta.url), "utf8"),
-);
 const aliases = {
   VCE: ["Venecija", "Venice", "Venezia"],
   TSF: ["Venecija", "Venice", "Venezia", "Treviso"],
@@ -54,19 +50,28 @@ const displayNames = {
   LPA: "Gran Canaria",
   CXR: "Cam Ranh",
 };
-const airports = catalog.airports.map((a) => ({
-  ...a,
-  city: displayNames[a.code] || aliases[a.code]?.[0] || a.city,
-  aliases: [a.city, ...(aliases[a.code] || [])],
-}));
-const byCode = new Map(airports.map((a) => [a.code, a]));
-const indexed = airports.map((a) => ({
-  airport: a,
-  city: normalize(a.city),
-  text: normalize([a.code, a.city, a.name, ...a.aliases].join(" ")),
-}));
+let catalog;
+let loading;
+
+export async function loadAirportCatalog(Airport) {
+  if (catalog) return;
+  loading ??= (async () => {
+    const rows = await Airport.findAll({ raw: true });
+    if (!rows.length) throw new Error("Airport catalog is empty");
+    catalog = indexCatalog(rows);
+  })().finally(() => {
+    loading = undefined;
+  });
+  await loading;
+}
+
+function requireCatalog() {
+  if (!catalog) throw new Error("Airport catalog has not been loaded");
+  return catalog;
+}
+
 export function airportByCode(code) {
-  return byCode.get(code) || null;
+  return requireCatalog().byCode.get(code) || null;
 }
 // Explicit metro groups also cover airports whose municipality differs from the city served.
 const cityDefinitions = [
@@ -106,27 +111,58 @@ const cityDefinitions = [
   ["TCI", "Tenerife", "TFS TFN"],
   ["DUS", "Düsseldorf", "DUS NRN"],
 ];
-const cityGroups = cityDefinitions
-  .map(([id, city, codes]) => {
-    const members = codes.split(" ").map(airportByCode).filter(Boolean);
-    return {
-      code: `city:${id}`,
-      city,
-      name: "Svi aerodromi",
-      country: members[0]?.country,
-      airports: members.map((a) => a.code),
-    };
-  })
-  .filter((group) => group.airports.length > 1);
-const citiesByCode = new Map(cityGroups.map((group) => [group.code, group]));
-const citiesByAirport = new Map(
-  cityGroups.flatMap((group) => group.airports.map((code) => [code, group])),
-);
+function indexCatalog(rows) {
+  const airports = rows.map((airport) => ({
+    ...airport,
+    scheduled: Boolean(airport.scheduled),
+    city:
+      displayNames[airport.code] || aliases[airport.code]?.[0] || airport.city,
+    aliases: [airport.city, ...(aliases[airport.code] || [])],
+  }));
+  const byCode = new Map(airports.map((airport) => [airport.code, airport]));
+  const indexed = airports.map((airport) => ({
+    airport,
+    city: normalize(airport.city),
+    text: normalize(
+      [airport.code, airport.city, airport.name, ...airport.aliases].join(" "),
+    ),
+  }));
+  const cityGroups = cityDefinitions
+    .map(([id, city, codes]) => {
+      const members = codes
+        .split(" ")
+        .map((code) => byCode.get(code))
+        .filter(Boolean);
+      return {
+        code: `city:${id}`,
+        city,
+        name: "Svi aerodromi",
+        country: members[0]?.country,
+        airports: members.map((a) => a.code),
+      };
+    })
+    .filter((group) => group.airports.length > 1);
+  return {
+    byCode,
+    indexed,
+    cityGroups,
+    citiesByCode: new Map(cityGroups.map((group) => [group.code, group])),
+    citiesByAirport: new Map(
+      cityGroups.flatMap((group) =>
+        group.airports.map((code) => [code, group]),
+      ),
+    ),
+  };
+}
 export function airportCityGroup(code) {
-  return citiesByCode.get(code) || null;
+  return requireCatalog().citiesByCode.get(code) || null;
 }
 export function accommodationDestination(code) {
-  return citiesByAirport.get(code)?.city || airportByCode(code)?.city || code;
+  return (
+    requireCatalog().citiesByAirport.get(code)?.city ||
+    airportByCode(code)?.city ||
+    code
+  );
 }
 export function routeDestinations(input) {
   return airportCityGroup(input.destination)?.airports || [input.destination];
@@ -155,8 +191,8 @@ export function searchAirports(query) {
   const q = normalize(query).trim().slice(0, 100);
   if (q.length < 2) return [];
   const words = q.split(/\s+/);
-  return indexed
-    .filter((a) => words.every((w) => a.text.includes(w)))
+  return requireCatalog()
+    .indexed.filter((a) => words.every((w) => a.text.includes(w)))
     .map((a) => ({
       airport: a.airport,
       score:
@@ -181,7 +217,7 @@ export function searchFlightDestinations(query) {
   const q = normalize(query).trim().slice(0, 100);
   if (q.length < 2) return [];
   const words = q.split(/\s+/);
-  const groups = cityGroups.filter((group) =>
+  const groups = requireCatalog().cityGroups.filter((group) =>
     words.every((word) =>
       normalize(
         [

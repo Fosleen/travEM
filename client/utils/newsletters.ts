@@ -30,6 +30,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const newsletterApi = {
+  welcome: (signal?: AbortSignal) => request<{ imageUrl: string }>('/welcome', { signal }),
+  updateWelcomeImage: (imageUrl: string) => request<{ imageUrl: string }>('/welcome', {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl }),
+  }),
   overview: (articleId: string, signal?: AbortSignal) => request<NewsletterOverview>(`/articles/${articleId}`, { signal }),
   recipients: (articleId: string, campaignId: number, page: number, status: string, search: string, signal?: AbortSignal) =>
     request<{ data: NewsletterRecipient[]; total: number; page: number; pageSize: number }>(

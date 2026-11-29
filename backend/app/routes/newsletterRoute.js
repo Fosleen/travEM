@@ -4,6 +4,7 @@ import { verifyToken } from '../middleware/jwt_verify.js';
 import { requireAdmin } from '../middleware/articleAccess.js';
 import { getNewsletterArticle, getNewsletterQueue, assertNewsletterQueueWrite } from '../services/newsletterService.js';
 import { newsletterConfig } from '../services/newsletter/config.js';
+import { getWelcomeImageUrl, updateWelcomeImageUrl } from '../services/newsletter/welcomeSettings.js';
 
 const router = Router();
 router.use(verifyToken, requireAdmin);
@@ -23,6 +24,12 @@ const handler = (action) => async (req, res) => {
     res.status(error.status || 500).json({ error: error.status ? error.message : 'Pregled newslettera nije dostupan. Provjerite migraciju i konfiguraciju.' });
   }
 };
+router.get('/welcome', handler(async (_req, res) => {
+  res.json({ imageUrl: await getWelcomeImageUrl() });
+}));
+router.patch('/welcome', handler(async (req, res) => {
+  res.json({ imageUrl: await updateWelcomeImageUrl(req.body?.imageUrl) });
+}));
 router.get('/articles/:articleId', handler(async (req, res) => {
   const config = newsletterConfig();
   const article = await getNewsletterArticle(req.params.articleId);

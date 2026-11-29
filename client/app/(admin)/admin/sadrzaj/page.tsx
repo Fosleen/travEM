@@ -50,6 +50,10 @@ const EditHomepageMenu = () => {
           url="/admin/uredi-popup"
         />
         <EditHomepageMenuItem
+          text="Newsletter dobrodošlice"
+          url="/admin/uredi-newsletter-dobrodoslice"
+        />
+        <EditHomepageMenuItem
           text="Partner Banner"
           url="/admin/uredi-domago-banner"
         />

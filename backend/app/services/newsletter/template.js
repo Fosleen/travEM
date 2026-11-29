@@ -19,10 +19,14 @@ const imageUrl = (value) => {
   catch { return ''; }
 };
 
-export function newsletterTemplate(article, email, secret) {
+export function newsletterUnsubscribeUrl(email, secret) {
   if (!secret) throw new Error('JWT_SECRET is required for newsletter unsubscribe links');
   const token = jwt.sign({ email }, secret, { expiresIn: '30d' });
-  const unsubscribeUrl = `https://www.putujemstravem.com/otkazi-pretplatu?userToken=${encodeURIComponent(token)}`;
+  return `https://www.putujemstravem.com/otkazi-pretplatu?userToken=${encodeURIComponent(token)}`;
+}
+
+export function newsletterTemplate(article, email, secret) {
+  const unsubscribeUrl = newsletterUnsubscribeUrl(email, secret);
   const url = `https://www.putujemstravem.com/clanak/${encodeURIComponent(article.slug || article.id)}`;
   const badge = articleBadges[article.article_type_id] || defaultBadge;
   const content = {

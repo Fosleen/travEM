@@ -4,8 +4,11 @@ import axios from "axios";
 import { randomUUID } from 'node:crypto';
 import { newsletterConfig, assertNewsletterProduction } from './newsletter/config.js';
 import { assertNewsletterQueueWrite } from './newsletterService.js';
+import { createWelcomeNewsletterSender } from './newsletter/welcome.js';
+import { getWelcomeImageUrl } from './newsletter/welcomeSettings.js';
 
 const signupSources = new Set(["footer", "popup", "article_banner", "flight_page"]);
+const sendWelcomeNewsletter = createWelcomeNewsletterSender(process.env, undefined, getWelcomeImageUrl);
 
 class SubscriberService {
   async getSubscribers(page, pageSize, search = "") {
@@ -89,10 +92,16 @@ class SubscriberService {
   }
 
   async addSubscriber(email, source) {
+    if (typeof email !== "string" || email.length > 200 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim())) {
+      return [];
+    }
     try {
       const subscriber = await db.models.Subscriber.create({
-        email: email,
+        email: email.trim(),
         signup_source: signupSources.has(source) ? source : null,
+      });
+      void sendWelcomeNewsletter(subscriber.email).catch((error) => {
+        console.error("Newsletter welcome delivery failed:", error.code || error.name);
       });
       return subscriber;
     } catch (error) {

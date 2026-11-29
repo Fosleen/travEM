@@ -1,5 +1,5 @@
 // Original Lambda newsletter markup and styles, preserved for backend delivery.
-export function renderNewsletterHtml(article, badge, unsubscribeUrl) {
+export function renderNewsletterHtml(article, badge, unsubscribeUrl, welcome) {
   return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
   <head>
@@ -7,7 +7,7 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="supported-color-schemes" content="light dark" />
-    <title>${article.article_title}</title>
+    <title>${welcome ? welcome.subject : article.article_title}</title>
     <style type="text/css">
       /* Reset styles */
       #outlook a {
@@ -270,6 +270,7 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl) {
   </head>
 
   <body style="background-color: #f5f5f5; margin: 0; padding: 0; width: 100%">
+    ${welcome ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${welcome.preheader}</div>` : ''}
     <table
       border="0"
       cellpadding="0"
@@ -369,11 +370,12 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl) {
                     letter-spacing: 0.5px;
                   "
                 >
-                  📍 NOVI ČLANAK NA BLOGU
+                  ${welcome ? 'PRETPLATA JE AKTIVNA' : '📍 NOVI ČLANAK NA BLOGU'}
                 </p>
               </td>
             </tr>
 
+            ${welcome ? welcome.body : `
             <!-- Main content -->
             <tr>
               <td style="padding: 50px 40px; background-color: #ffffff" class="content-bg mobile-padding">
@@ -498,6 +500,7 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl) {
                     </table>
                   </td>
                 </tr>
+            `}
             <!-- Divider -->
             <tr>
               <td style="padding: 0 40px">

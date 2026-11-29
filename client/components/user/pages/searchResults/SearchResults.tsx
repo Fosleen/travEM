@@ -31,7 +31,7 @@ const SearchResults = ({
   const currentSearchQuery = searchParams.get("naslov") || initialSearchQuery;
   const currentPage = parseInt(
     searchParams.get("page") || String(initialPage),
-    10
+    10,
   );
 
   const handlePageChange = (newPage: number) => {

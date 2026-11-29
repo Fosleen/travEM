@@ -68,7 +68,9 @@ const ArticleTableOfContentsDropUp = ({ article }: Props) => {
   const hasSections = useMemo(() => {
     const sections = article?.sections ?? [];
     if (!sections || sections.length === 0) return false;
-    return sections.some((s) => Boolean(s?.subtitle && s.section_icon?.url?.trim()));
+    return sections.some((s) =>
+      Boolean(s?.subtitle && s.section_icon?.url?.trim()),
+    );
   }, [article]);
 
   // 1) Show/Hide logika
@@ -79,7 +81,9 @@ const ArticleTableOfContentsDropUp = ({ article }: Props) => {
 
     // ===== MOBILE: sentinel (sad kad je sentinel na pravom mjestu u Article.tsx) =====
     if (isMobile) {
-      const sentinel = document.querySelector(".toc-dropup-sentinel") as Element | null;
+      const sentinel = document.querySelector(
+        ".toc-dropup-sentinel",
+      ) as Element | null;
 
       if (!sentinel) {
         // fallback: pokaži tek nakon scrolla malo
@@ -106,7 +110,7 @@ const ArticleTableOfContentsDropUp = ({ article }: Props) => {
           threshold: 0,
           // malo odgode da ne flickera zbog mobile address bara
           rootMargin: "-60px 0px 0px 0px",
-        }
+        },
       );
 
       obs.observe(sentinel);
@@ -154,7 +158,7 @@ const ArticleTableOfContentsDropUp = ({ article }: Props) => {
         }
         update();
       },
-      { root: null, threshold: 0.12 }
+      { root: null, threshold: 0.12 },
     );
 
     targets.forEach((t) => obs.observe(t));
@@ -179,25 +183,23 @@ const ArticleTableOfContentsDropUp = ({ article }: Props) => {
   }, [showDropup]);
 
   // 1.6) MOBILE: sakrij ScrollToTop dok je TOC dropup OTVOREN
-useEffect(() => {
-  const isMobile = window.matchMedia("(max-width: 768px)").matches;
-  if (!isMobile) return;
+  useEffect(() => {
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    if (!isMobile) return;
 
-  const root = document.documentElement;
+    const root = document.documentElement;
 
-  if (showDropup && isOpen) {
-    // sakrij scroll-to-top
-    root.style.setProperty("--toc-scrolltop-hidden", "1");
-  } else {
-    root.style.setProperty("--toc-scrolltop-hidden", "0");
-  }
+    if (showDropup && isOpen) {
+      // sakrij scroll-to-top
+      root.style.setProperty("--toc-scrolltop-hidden", "1");
+    } else {
+      root.style.setProperty("--toc-scrolltop-hidden", "0");
+    }
 
-  return () => {
-    root.style.setProperty("--toc-scrolltop-hidden", "0");
-  };
-}, [showDropup, isOpen]);
-
-
+    return () => {
+      root.style.setProperty("--toc-scrolltop-hidden", "0");
+    };
+  }, [showDropup, isOpen]);
 
   // 2) ESC zatvori
   useEffect(() => {
@@ -247,21 +249,29 @@ useEffect(() => {
       return;
     }
 
-    const itemWrapper = target.closest(".table-of-contents-item") as HTMLElement | null;
+    const itemWrapper = target.closest(
+      ".table-of-contents-item",
+    ) as HTMLElement | null;
     if (!itemWrapper) return;
 
     const link = itemWrapper.querySelector("a") as HTMLAnchorElement | null;
     if (!link) return;
 
     link.dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true, view: window })
+      new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+      }),
     );
 
     setIsOpen(false);
   };
 
   return (
-    <div className={`toc-dropup ${showDropup ? "show" : ""} ${isOpen ? "open" : ""}`}>
+    <div
+      className={`toc-dropup ${showDropup ? "show" : ""} ${isOpen ? "open" : ""}`}
+    >
       <div className="toc-dropup-inner">
         <div ref={panelRef} className="toc-dropup-panel">
           <button

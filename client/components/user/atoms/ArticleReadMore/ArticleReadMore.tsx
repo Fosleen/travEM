@@ -4,7 +4,9 @@ import "./ArticleReadMore.scss";
 
 const ArticleReadMore = ({ section, featured = false }) => {
   return (
-    <div className={`article-read-more-wrapper${featured ? " article-read-more-wrapper--featured" : ""}`}>
+    <div
+      className={`article-read-more-wrapper${featured ? " article-read-more-wrapper--featured" : ""}`}
+    >
       <Image
         src="/images/read_more.png"
         alt="procitaj vise"

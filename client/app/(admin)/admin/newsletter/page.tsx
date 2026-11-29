@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { getSubscribers, getSubscribersStats } from "@/utils/subscribers";
 import Table from "@/components/admin/organisms/Table";
 import "./Subscribers.scss";
-import SubscribersStats, { NewSubscribersSummary } from "@/components/admin/molecules/SubscribersStats";
+import SubscribersStats, {
+  NewSubscribersSummary,
+} from "@/components/admin/molecules/SubscribersStats";
 
 export default function SubscribersPage() {
   const [subscribers, setSubscribers] = useState([]);
@@ -33,7 +35,7 @@ export default function SubscribersPage() {
           page,
           pageSize,
           false,
-          searchText
+          searchText,
         );
 
         if (cancelled) return;

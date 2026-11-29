@@ -1,10 +1,17 @@
 export default function defineMyTravelMap(sequelize, DataTypes) {
-  const define = (name, fields) => sequelize.define(name, fields, {
-    underscored: true, timestamps: true, freezeTableName: true,
-  });
+  const define = (name, fields) =>
+    sequelize.define(name, fields, {
+      underscored: true,
+      timestamps: true,
+      freezeTableName: true,
+    });
   const string = { type: DataTypes.STRING, allowNull: false };
   const integer = { type: DataTypes.INTEGER.UNSIGNED, allowNull: false };
-  const active = { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false };
+  const active = {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  };
 
   const Product = define("my_travel_map_product", {
     name: { ...string },

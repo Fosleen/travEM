@@ -53,8 +53,13 @@ a {
       }
     }
 
-    &:has(.favorite-post-item-icon-container) .favorite-post-item-content-text p {
-      width: calc(100% - 2 * (var(--favorite-flag-size) * var(--favorite-flag-inset) + 4px));
+    &:has(.favorite-post-item-icon-container)
+      .favorite-post-item-content-text
+      p {
+      width: calc(
+        100% - 2 *
+          (var(--favorite-flag-size) * var(--favorite-flag-inset) + 4px)
+      );
     }
 
     .favorite-post-item-content-image {
@@ -93,7 +98,9 @@ a {
         object-fit: cover;
         border-radius: 24px;
         display: block;
-        transition: transform 260ms ease, filter 260ms ease;
+        transition:
+          transform 260ms ease,
+          filter 260ms ease;
       }
 
       .favorite-post-item-icon-container {
@@ -114,7 +121,9 @@ a {
         align-items: center;
         transform: translate(-18%, -35%);
         pointer-events: none;
-        transition: transform 260ms ease, box-shadow 260ms ease;
+        transition:
+          transform 260ms ease,
+          box-shadow 260ms ease;
 
         .favorite-post-item-icon {
           width: 100%;

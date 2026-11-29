@@ -1,4 +1,7 @@
-import { EXTERNAL_COMMENT_LINK_REASON, getCommentLinks } from "./commentLinks.js";
+import {
+  EXTERNAL_COMMENT_LINK_REASON,
+  getCommentLinks,
+} from "./commentLinks.js";
 
 const normalizeText = (value = "") =>
   value
@@ -53,9 +56,7 @@ const strongProfanityPatterns = [
   /\b(kuja|kurva|kurvo|drolja|droljo)\b/i,
 ];
 
-const spamPatterns = [
-  /\b(crypto|casino|viagra|betting|free money)\b/i,
-];
+const spamPatterns = [/\b(crypto|casino|viagra|betting|free money)\b/i];
 
 const hasRepeatedNoise = (text) => /(.)\1{8,}/.test(text);
 
@@ -100,8 +101,10 @@ export const isReservedUsername = (username) => {
 const hasRandomCase = (value = "") => {
   const text = value.trim();
   if (!/^[a-zA-Z]{14,}$/.test(text)) return false;
-  const transitions = [...text.slice(1)].filter((letter, index) =>
-    (letter === letter.toUpperCase()) !== (text[index] === text[index].toUpperCase())
+  const transitions = [...text.slice(1)].filter(
+    (letter, index) =>
+      (letter === letter.toUpperCase()) !==
+      (text[index] === text[index].toUpperCase()),
   ).length;
   return transitions >= 6;
 };
@@ -144,7 +147,7 @@ export const moderateComment = ({ username, email, body }) => {
 
   const commentText = links.reduceRight(
     (text, { start, end }) => text.slice(0, start) + " " + text.slice(end),
-    body
+    body,
   );
   const normalizedBody = normalizeText(commentText);
 
@@ -185,7 +188,11 @@ export const moderateComment = ({ username, email, body }) => {
     };
   }
 
-  if (looksGenerated(commentText) || hasRandomCase(commentText) || hasRandomCase(username)) {
+  if (
+    looksGenerated(commentText) ||
+    hasRandomCase(commentText) ||
+    hasRandomCase(username)
+  ) {
     return {
       status: "pending",
       reason: "Mogući nasumično generiran sadržaj",

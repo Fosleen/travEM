@@ -21,7 +21,9 @@ export const TIPS_CATEGORY_ICONS = {
   revolut: "/images/cards-icon.png",
 };
 
-const tipsCategoryByTypeId: Partial<Record<number, keyof typeof TIPS_CATEGORY_ICONS>> = {
+const tipsCategoryByTypeId: Partial<
+  Record<number, keyof typeof TIPS_CATEGORY_ICONS>
+> = {
   3: "pakiranje",
   4: "let-avionom",
   5: "organizacija-puta",
@@ -36,13 +38,13 @@ export const getTipsArticleTypeIcon = (articleTypeId: string | number) => {
 };
 
 export const isTipsArticleType = (
-  articleTypeId: string | number | null | undefined
+  articleTypeId: string | number | null | undefined,
 ) => {
   return TIPS_ARTICLE_TYPE_IDS.includes(Number(articleTypeId));
 };
 
 export const getTipsArticleTypeTitle = (
-  articleTypeId: string | number | null | undefined
+  articleTypeId: string | number | null | undefined,
 ) => {
   return TIPS_ARTICLE_TYPE_TITLES[Number(articleTypeId)] || "odabrane rubrike";
 };

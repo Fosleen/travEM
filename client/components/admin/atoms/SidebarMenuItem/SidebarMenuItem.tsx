@@ -22,10 +22,21 @@ const normalize = (value: string) => {
 };
 
 const WeddingRingsIcon = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <svg
+    width="32"
+    height="32"
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+  >
     <circle cx="11" cy="19" r="7" stroke="currentColor" strokeWidth="2.2" />
     <circle cx="21" cy="19" r="7" stroke="currentColor" strokeWidth="2.2" />
-    <path d="m17.5 8 3.5-4 3.5 4-3.5 3.5L17.5 8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    <path
+      d="m17.5 8 3.5-4 3.5 4-3.5 3.5L17.5 8Z"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 

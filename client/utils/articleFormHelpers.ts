@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import {articlePollForSave,pollKey} from './articlePoll.mjs';
+import { articlePollForSave, pollKey } from "./articlePoll.mjs";
 import type { RefObject } from "react";
 import {
   ARTICLE_TYPE_AIRPLANE_TICKET_ID,
@@ -42,11 +42,33 @@ type DeleteArticleFormImageOptions = {
 };
 
 export const articleValidationSchema = Yup.object().shape({
-  destination_poll:Yup.mixed().test('destination-poll','Anketa treba pitanje do 120 znakova i 2 do 10 različitih destinacija, svaka od 2 do 60 znakova.',function(value){
-    if(!value||Number(this.parent.article_type)!==2)return true;
-    const poll=articlePollForSave(this.parent);
-    return Boolean(poll&&typeof poll.enabled==='boolean'&&poll.question?.trim()&&poll.question.length<=120&&poll.options.length>=2&&poll.options.length<=10&&poll.options.every((option:{label:string})=>typeof option.label==='string'&&option.label.trim().length>=2&&option.label.length<=60)&&new Set(poll.options.map((option:{label:string})=>pollKey(option.label))).size===poll.options.length);
-  }),
+  destination_poll: Yup.mixed().test(
+    "destination-poll",
+    "Anketa treba pitanje do 120 znakova i 2 do 10 različitih destinacija, svaka od 2 do 60 znakova.",
+    function (value) {
+      if (!value || Number(this.parent.article_type) !== 2) return true;
+      const poll = articlePollForSave(this.parent);
+      return Boolean(
+        poll &&
+        typeof poll.enabled === "boolean" &&
+        poll.question?.trim() &&
+        poll.question.length <= 120 &&
+        poll.options.length >= 2 &&
+        poll.options.length <= 10 &&
+        poll.options.every(
+          (option: { label: string }) =>
+            typeof option.label === "string" &&
+            option.label.trim().length >= 2 &&
+            option.label.length <= 60,
+        ) &&
+        new Set(
+          poll.options.map((option: { label: string }) =>
+            pollKey(option.label),
+          ),
+        ).size === poll.options.length,
+      );
+    },
+  ),
   article_title: Yup.string()
     .required("Obavezno polje!")
     .max(100, "Naslov smije imati max 100 znakova!"),
@@ -72,20 +94,34 @@ export const articleValidationSchema = Yup.object().shape({
   metatags: Yup.array().of(
     Yup.object().shape({
       metatag_text: Yup.string().required("Obavezno polje!"),
-    })
+    }),
   ),
   sections: Yup.array().of(
     Yup.object().shape({
       section_subtitle: Yup.string().max(
         100,
-        "Podnaslov smije imati max 100 znakova!"
+        "Podnaslov smije imati max 100 znakova!",
       ),
-      section_url_title: Yup.string().when('read_more_only',{is:true,then:schema=>schema.required('Unesi tekst poveznice.')} ).max(
-        100,
-        "Naslov linka smije imati max 100 znakova!"
-      ),
-      section_url_link: Yup.string().when('read_more_only',{is:true,then:schema=>schema.required('Unesi poveznicu.').url('Unesi valjanu poveznicu.').matches(/^https?:\/\//i,'Poveznica mora počinjati s https:// ili http://.')} ).max(512, "Poveznica smije imati najviše 512 znaka."),
-    })
+      section_url_title: Yup.string()
+        .when("read_more_only", {
+          is: true,
+          then: (schema) => schema.required("Unesi tekst poveznice."),
+        })
+        .max(100, "Naslov linka smije imati max 100 znakova!"),
+      section_url_link: Yup.string()
+        .when("read_more_only", {
+          is: true,
+          then: (schema) =>
+            schema
+              .required("Unesi poveznicu.")
+              .url("Unesi valjanu poveznicu.")
+              .matches(
+                /^https?:\/\//i,
+                "Poveznica mora počinjati s https:// ili http://.",
+              ),
+        })
+        .max(512, "Poveznica smije imati najviše 512 znaka."),
+    }),
   ),
 });
 
@@ -131,13 +167,13 @@ export const deleteArticleFormImage = ({
     setMainArticleImage(emptyMainImageValue);
   } else if (type == "other") {
     setOtherArticleImages((prev: any[]) =>
-      prev.filter((_image, index) => index !== itemIndex)
+      prev.filter((_image, index) => index !== itemIndex),
     );
   } else if (type == "section" && sectionIndex !== undefined) {
     setSectionImages((prevSectionImages: any[][]) => [
       ...prevSectionImages.slice(0, sectionIndex),
       (prevSectionImages[sectionIndex] || []).filter(
-        (_image, index) => index !== itemIndex
+        (_image, index) => index !== itemIndex,
       ),
       ...prevSectionImages.slice(sectionIndex + 1),
     ]);
@@ -195,7 +231,7 @@ export const addArticleFormImage = ({
     setOtherArticleImages((prev: any[]) => {
       const normalizedUrl = modalInputValue.trim();
       const alreadyInGallery = prev.some(
-        (image) => String(image?.url || "").trim() === normalizedUrl
+        (image) => String(image?.url || "").trim() === normalizedUrl,
       );
 
       if (!normalizedUrl || alreadyInGallery) return prev;
@@ -234,6 +270,8 @@ export const fetchArticleFormOptions = async () => {
   };
 };
 
-export const fetchArticlePlaces = async (selectedCountryId: string | number) => {
+export const fetchArticlePlaces = async (
+  selectedCountryId: string | number,
+) => {
   return getPlacesByCountry(Number(selectedCountryId));
 };

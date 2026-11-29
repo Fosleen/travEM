@@ -39,7 +39,7 @@ class CountriesService {
       ...new Set(
         (Array.isArray(countryIds) ? countryIds : [])
           .map(Number)
-          .filter(Number.isInteger)
+          .filter(Number.isInteger),
       ),
     ];
 
@@ -48,13 +48,13 @@ class CountriesService {
     try {
       await db.models.Country.update(
         { is_hit: false },
-        { where: {}, transaction }
+        { where: {}, transaction },
       );
 
       if (normalizedIds.length > 0) {
         await db.models.Country.update(
           { is_hit: true },
-          { where: { id: { [Op.in]: normalizedIds } }, transaction }
+          { where: { id: { [Op.in]: normalizedIds } }, transaction },
         );
       }
 
@@ -92,7 +92,7 @@ class CountriesService {
             ...country.toJSON(),
             articleCount,
           };
-        })
+        }),
       );
 
       return {
@@ -223,7 +223,7 @@ class CountriesService {
               ...country.toJSON(),
               articleCount,
             };
-          })
+          }),
         );
 
         return {
@@ -271,7 +271,7 @@ class CountriesService {
         region.region_key &&
         region.label &&
         Array.isArray(region.months) &&
-        region.months.length > 0
+        region.months.length > 0,
     );
 
     if (normalizedRegions.length === 0) return null;
@@ -313,7 +313,7 @@ class CountriesService {
       where: {
         country_best_time_to_visit_region_id: {
           [Op.in]: db.sequelize.literal(
-            `(SELECT id FROM country_best_time_to_visit_region WHERE country_best_time_to_visit_id = ${bestTimeRecord.id})`
+            `(SELECT id FROM country_best_time_to_visit_region WHERE country_best_time_to_visit_id = ${bestTimeRecord.id})`,
           ),
         },
       },
@@ -333,12 +333,12 @@ class CountriesService {
           label: region.label,
           note: region.note || null,
           sort_order: region.sort_order || regionIndex + 1,
-        }
+        },
       );
 
       const monthsToCreate = MONTH_ORDER.map((monthKey) => {
         const foundMonth = region.months.find(
-          (month) => month.month_key === monthKey
+          (month) => month.month_key === monthKey,
         );
 
         return {
@@ -352,7 +352,7 @@ class CountriesService {
           month.avg_temp_c !== null &&
           month.avg_rain_mm !== null &&
           !Number.isNaN(month.avg_temp_c) &&
-          !Number.isNaN(month.avg_rain_mm)
+          !Number.isNaN(month.avg_rain_mm),
       );
 
       if (monthsToCreate.length > 0) {
@@ -372,7 +372,7 @@ class CountriesService {
     user_id,
     color_id,
     continent_id,
-    best_time_to_visit
+    best_time_to_visit,
   ) {
     try {
       await db.models.Country.update(
@@ -387,7 +387,7 @@ class CountriesService {
         },
         {
           where: { id: id },
-        }
+        },
       );
 
       await this.upsertBestTimeToVisit(id, name, best_time_to_visit);
@@ -478,7 +478,7 @@ class CountriesService {
     flag_image_url,
     continent_id,
     color_id,
-    best_time_to_visit
+    best_time_to_visit,
   ) {
     try {
       const country = await db.models.Country.create({

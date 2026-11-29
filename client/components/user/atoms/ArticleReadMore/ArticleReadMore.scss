@@ -43,8 +43,11 @@
   border: 2px solid color.mix($grey, $lightBlue, 30%);
   border-radius: 999px;
   background: $lightBlue;
-  box-shadow: 0 3px 0 rgba($grey, .18);
-  transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  box-shadow: 0 3px 0 rgba($grey, 0.18);
+  transition:
+    filter 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 
   img {
     flex: 0 0 44px;
@@ -84,7 +87,7 @@
   &:hover {
     filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 4px 0 rgba($grey, .18);
+    box-shadow: 0 4px 0 rgba($grey, 0.18);
 
     a {
       text-decoration: none;
@@ -93,7 +96,7 @@
 
   &:active {
     transform: translateY(2px);
-    box-shadow: 0 1px 0 rgba($grey, .18);
+    box-shadow: 0 1px 0 rgba($grey, 0.18);
   }
 
   @media screen and (max-width: 579px) {
@@ -107,7 +110,6 @@
     a {
       font-size: 16px;
     }
-
   }
 
   @media (prefers-reduced-motion: reduce) {

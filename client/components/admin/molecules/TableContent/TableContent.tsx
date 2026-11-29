@@ -11,12 +11,17 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Button from "../../../atoms/Button";
-import { CaretUpDown, Envelope, PencilSimpleLine, Trash } from "@phosphor-icons/react";
+import {
+  CaretUpDown,
+  Envelope,
+  PencilSimpleLine,
+  Trash,
+} from "@phosphor-icons/react";
 import { formatDate } from "../../../../utils/global";
 import { deleteSubscriber } from "../../../../utils/subscribers";
 import { useRouter } from "next/navigation";
-import Link from 'next/link';
-import { useDashboardUser } from '@/context/DashboardUserContext';
+import Link from "next/link";
+import { useDashboardUser } from "@/context/DashboardUserContext";
 import {
   formatDateTimeInTimeZone,
   getScheduleStatus,
@@ -49,7 +54,7 @@ const TableContent = ({ data, type }) => {
 
     try {
       setTableData((currentData) =>
-        currentData.filter((subscriber) => subscriber.id !== id)
+        currentData.filter((subscriber) => subscriber.id !== id),
       );
 
       await deleteSubscriber(id);
@@ -150,20 +155,21 @@ const TableContent = ({ data, type }) => {
       columnHelper.display({
         id: "actions",
         cell: (row) => (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Button edit onClick={() => handleEdit(row.row.original.id)}>
               <PencilSimpleLine size={16} color="#333333" />
             </Button>
-            {isAdmin && getScheduleStatus(row.row.original).className === 'published' && (
-              <Link
-                href={`/admin/clanci/newsletter/${row.row.original.id}`}
-                className="button button-fit button-edit"
-                aria-label="Pregled newslettera"
-                title="Pregled newslettera"
-              >
-                <Envelope size={16} color="#333333" aria-hidden="true" />
-              </Link>
-            )}
+            {isAdmin &&
+              getScheduleStatus(row.row.original).className === "published" && (
+                <Link
+                  href={`/admin/clanci/newsletter/${row.row.original.id}`}
+                  className="button button-fit button-edit"
+                  aria-label="Pregled newslettera"
+                  title="Pregled newslettera"
+                >
+                  <Envelope size={16} color="#333333" aria-hidden="true" />
+                </Link>
+              )}
           </div>
         ),
       }),
@@ -222,7 +228,7 @@ const TableContent = ({ data, type }) => {
                       <p>
                         {flexRender(
                           header?.column?.columnDef?.header,
-                          header?.getContext()
+                          header?.getContext(),
                         )}
                       </p>
 
@@ -249,7 +255,7 @@ const TableContent = ({ data, type }) => {
                 <td key={cell?.id}>
                   {flexRender(
                     cell?.column?.columnDef?.cell,
-                    cell?.getContext()
+                    cell?.getContext(),
                   )}
                 </td>
               ))}
@@ -266,7 +272,7 @@ const TableContent = ({ data, type }) => {
                     ? null
                     : flexRender(
                         header?.column?.columnDef?.footer,
-                        header?.getContext()
+                        header?.getContext(),
                       )}
                 </th>
               ))}

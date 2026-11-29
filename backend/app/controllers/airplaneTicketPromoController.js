@@ -15,7 +15,10 @@ const canIncludeScheduledArticles = async (req) => {
   }
 
   try {
-    const decoded = jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET_KEY);
+    const decoded = jwt.verify(
+      authHeader.split(" ")[1],
+      process.env.JWT_SECRET_KEY,
+    );
     const user = await db.models.User.findByPk(decoded.id);
     return Number(user?.is_admin) === 1;
   } catch (error) {
@@ -37,7 +40,7 @@ class AirplaneTicketPromoController {
         async () => {
           return await service.getPromo(includeScheduled);
         },
-        useCache
+        useCache,
       );
 
       if (!response) {
@@ -55,7 +58,7 @@ class AirplaneTicketPromoController {
       req.body.top_text,
       req.body.middle_text,
       req.body.button_text,
-      req.body.article_id
+      req.body.article_id,
     );
 
     if (response === "Article not found") {

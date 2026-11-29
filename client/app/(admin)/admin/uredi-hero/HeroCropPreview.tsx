@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import Button from "@/components/atoms/Button";
 import {
   defaultHeroCrop,
@@ -23,14 +31,30 @@ const controls = [
 ] as const;
 
 const mobileSizes = [
-  [414, 896], [384, 832], [360, 780], [393, 852], [402, 874],
-  [390, 844], [412, 892], [440, 956], [393, 873], [430, 932],
+  [414, 896],
+  [384, 832],
+  [360, 780],
+  [393, 852],
+  [402, 874],
+  [390, 844],
+  [412, 892],
+  [440, 956],
+  [393, 873],
+  [430, 932],
 ] as const;
 
 const clampPosition = (value: number) => Math.max(0, Math.min(100, value));
 
 function PreviewFrame({
-  label, width, height, device, url, crop, editable, onChange, sizeControl,
+  label,
+  width,
+  height,
+  device,
+  url,
+  crop,
+  editable,
+  onChange,
+  sizeControl,
 }: PreviewProps & {
   label: string;
   width: number;
@@ -41,7 +65,12 @@ function PreviewFrame({
   const figure = useRef<HTMLElement>(null);
   const iframe = useRef<HTMLIFrameElement>(null);
   const drag = useRef<{
-    pointer: number; x: number; y: number; travelX: number; travelY: number; crop: HeroCrop;
+    pointer: number;
+    x: number;
+    y: number;
+    travelX: number;
+    travelY: number;
+    crop: HeroCrop;
   } | null>(null);
   const [scale, setScale] = useState(0);
   const frameCrop = crop[device];
@@ -49,15 +78,18 @@ function PreviewFrame({
   const sendPreview = useCallback(() => {
     iframe.current?.contentWindow?.postMessage(
       { type: "hero-preview-update", url, crop },
-      window.location.origin
+      window.location.origin,
     );
   }, [url, crop]);
 
   useEffect(() => {
     const onReady = (event: MessageEvent) => {
-      if (event.origin === window.location.origin &&
-          event.source === iframe.current?.contentWindow &&
-          event.data?.type === "hero-preview-ready") sendPreview();
+      if (
+        event.origin === window.location.origin &&
+        event.source === iframe.current?.contentWindow &&
+        event.data?.type === "hero-preview-ready"
+      )
+        sendPreview();
     };
     window.addEventListener("message", onReady);
     sendPreview();
@@ -77,16 +109,36 @@ function PreviewFrame({
 
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
-    const image = iframe.current?.contentDocument?.querySelector<HTMLImageElement>(".homepage-image-mask img");
-    if (!image?.naturalWidth || !image.clientWidth || !image.clientHeight || !scale) return;
+    const image =
+      iframe.current?.contentDocument?.querySelector<HTMLImageElement>(
+        ".homepage-image-mask img",
+      );
+    if (
+      !image?.naturalWidth ||
+      !image.clientWidth ||
+      !image.clientHeight ||
+      !scale
+    )
+      return;
 
-    const cover = Math.max(image.clientWidth / image.naturalWidth, image.clientHeight / image.naturalHeight);
+    const cover = Math.max(
+      image.clientWidth / image.naturalWidth,
+      image.clientHeight / image.naturalHeight,
+    );
     drag.current = {
       pointer: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      travelX: Math.max(0, image.naturalWidth * cover * frameCrop.zoom - image.clientWidth) * scale,
-      travelY: Math.max(0, image.naturalHeight * cover * frameCrop.zoom - image.clientHeight) * scale,
+      travelX:
+        Math.max(
+          0,
+          image.naturalWidth * cover * frameCrop.zoom - image.clientWidth,
+        ) * scale,
+      travelY:
+        Math.max(
+          0,
+          image.naturalHeight * cover * frameCrop.zoom - image.clientHeight,
+        ) * scale,
       crop: frameCrop,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -97,8 +149,18 @@ function PreviewFrame({
     if (!start || start.pointer !== event.pointerId) return;
     onChange(device, {
       zoom: start.crop.zoom,
-      x: start.travelX > 0.01 ? clampPosition(start.crop.x - (event.clientX - start.x) * 100 / start.travelX) : start.crop.x,
-      y: start.travelY > 0.01 ? clampPosition(start.crop.y - (event.clientY - start.y) * 100 / start.travelY) : start.crop.y,
+      x:
+        start.travelX > 0.01
+          ? clampPosition(
+              start.crop.x - ((event.clientX - start.x) * 100) / start.travelX,
+            )
+          : start.crop.x,
+      y:
+        start.travelY > 0.01
+          ? clampPosition(
+              start.crop.y - ((event.clientY - start.y) * 100) / start.travelY,
+            )
+          : start.crop.y,
     });
   };
 
@@ -108,7 +170,10 @@ function PreviewFrame({
         <span>{label}</span>
         {sizeControl ?? <span className="hero-crop-size">{width} px</span>}
       </figcaption>
-      <div className="hero-crop-viewport" style={{ width: width * scale, height: height * scale }}>
+      <div
+        className="hero-crop-viewport"
+        style={{ width: width * scale, height: height * scale }}
+      >
         <iframe
           ref={iframe}
           title={`Izrez naslovne fotografije · ${label}`}
@@ -125,16 +190,20 @@ function PreviewFrame({
             aria-hidden="true"
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
-            onLostPointerCapture={() => { drag.current = null; }}
+            onLostPointerCapture={() => {
+              drag.current = null;
+            }}
           />
         )}
       </div>
       {editable && (
         <fieldset className="hero-crop-controls">
-          <legend>Kadar za {device === "desktop" ? "desktop" : "mobitel"}</legend>
+          <legend>
+            Kadar za {device === "desktop" ? "desktop" : "mobitel"}
+          </legend>
           {controls.map(({ field, label: controlLabel, min, max, step }) => {
             const value = frameCrop[field];
-            const percent = (value - min) / (max - min) * 100;
+            const percent = ((value - min) / (max - min)) * 100;
             const display = `${Math.round(field === "zoom" ? value * 100 : value)}%`;
             return (
               <label key={field}>
@@ -147,9 +216,16 @@ function PreviewFrame({
                   value={value}
                   aria-valuetext={display}
                   style={{ "--hero-crop-fill": `${percent}%` } as CSSProperties}
-                  onChange={(event) => onChange(device, { ...frameCrop, [field]: event.target.valueAsNumber })}
+                  onChange={(event) =>
+                    onChange(device, {
+                      ...frameCrop,
+                      [field]: event.target.valueAsNumber,
+                    })
+                  }
                 />
-                <span className="hero-crop-value" aria-hidden="true">{display}</span>
+                <span className="hero-crop-value" aria-hidden="true">
+                  {display}
+                </span>
               </label>
             );
           })}
@@ -163,7 +239,9 @@ function PreviewFrame({
 }
 
 export default function HeroCropPreview({
-  url, onShadeChange, ...props
+  url,
+  onShadeChange,
+  ...props
 }: PreviewProps & { onShadeChange: (value: number) => void }) {
   const [previewUrl, setPreviewUrl] = useState(url);
   const [mobileSizeIndex, setMobileSizeIndex] = useState(0);
@@ -179,7 +257,11 @@ export default function HeroCropPreview({
 
   return (
     <section aria-label="Pregled izreza">
-      {props.editable && <p className="hero-crop-help">Povuci fotografiju ili prilagodi kadar klizačima.</p>}
+      {props.editable && (
+        <p className="hero-crop-help">
+          Povuci fotografiju ili prilagodi kadar klizačima.
+        </p>
+      )}
       {props.editable && (
         <fieldset className="hero-crop-controls hero-crop-shade-controls">
           <legend>Zatamnjenje vrha</legend>
@@ -194,12 +276,21 @@ export default function HeroCropPreview({
               style={{ "--hero-crop-fill": `${topShade}%` } as CSSProperties}
               onChange={(event) => onShadeChange(event.target.valueAsNumber)}
             />
-            <span className="hero-crop-value" aria-hidden="true">{topShade}%</span>
+            <span className="hero-crop-value" aria-hidden="true">
+              {topShade}%
+            </span>
           </label>
         </fieldset>
       )}
       <div className="hero-crop-previews">
-        <PreviewFrame label="Desktop" width={1920} height={1080} device="desktop" url={previewUrl} {...props} />
+        <PreviewFrame
+          label="Desktop"
+          width={1920}
+          height={1080}
+          device="desktop"
+          url={previewUrl}
+          {...props}
+        />
         <PreviewFrame
           label="Mobitel"
           width={mobileWidth}
@@ -211,10 +302,14 @@ export default function HeroCropPreview({
               className="hero-crop-size-select"
               aria-label="Dimenzije zaslona mobitela"
               value={mobileSizeIndex}
-              onChange={(event) => setMobileSizeIndex(Number(event.target.value))}
+              onChange={(event) =>
+                setMobileSizeIndex(Number(event.target.value))
+              }
             >
               {mobileSizes.map(([width, height], index) => (
-                <option key={`${width}x${height}`} value={index}>{width} × {height} px</option>
+                <option key={`${width}x${height}`} value={index}>
+                  {width} × {height} px
+                </option>
               ))}
             </select>
           }

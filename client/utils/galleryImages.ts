@@ -5,7 +5,7 @@ export async function addGalleryImage(
   url: string,
   article_id: number,
   height?: string,
-  width?: string
+  width?: string,
 ) {
   const token = localStorage.getItem("jwt");
 

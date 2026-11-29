@@ -12,7 +12,7 @@ export async function addVideo(
   url: string,
   article_id?: number | null,
   place_id?: number | null,
-  country_id?: number | null
+  country_id?: number | null,
 ) {
   const token = getToken();
   const response = await fetch(`${apiUrl}/videos`, {

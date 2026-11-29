@@ -58,8 +58,14 @@
       font-weight: 600;
       padding-right: 16px;
       color: $grey;
-      text-shadow: -2px -2px 0 white, 2px -2px 0 white, -2px 2px 0 white,
-        2px 2px 0 white, -2px 0px 0 white, 2px 0px 0 white, 0px -2px 0 white,
+      text-shadow:
+        -2px -2px 0 white,
+        2px -2px 0 white,
+        -2px 2px 0 white,
+        2px 2px 0 white,
+        -2px 0px 0 white,
+        2px 0px 0 white,
+        0px -2px 0 white,
         0px 2px 0 white;
     }
   }
@@ -155,9 +161,15 @@
 
       p,
       h5 {
-        text-shadow: -2px -2px 0 #f8f8f8, 0 -2px 0 #f8f8f8, 2px -2px 0 #f8f8f8,
-          2px 0 0 #f8f8f8, 2px 2px 0 #f8f8f8, 0 2px 0 #f8f8f8,
-          -2px 2px 0 #f8f8f8, -2px 0 0 #f8f8f8;
+        text-shadow:
+          -2px -2px 0 #f8f8f8,
+          0 -2px 0 #f8f8f8,
+          2px -2px 0 #f8f8f8,
+          2px 0 0 #f8f8f8,
+          2px 2px 0 #f8f8f8,
+          0 2px 0 #f8f8f8,
+          -2px 2px 0 #f8f8f8,
+          -2px 0 0 #f8f8f8;
       }
     }
 

@@ -58,7 +58,7 @@ class HomepageService {
     distance_nmbr,
     banner_image_url,
     button_url,
-    hero_image_crop
+    hero_image_crop,
   ) {
     try {
       await db.models.Homepage.update(
@@ -78,7 +78,7 @@ class HomepageService {
         {
           returning: true,
           where: { id: 1 }, // there will always be only one row in homepage table
-        }
+        },
       );
 
       const updatedHomepage = await db.models.Homepage.findByPk(1);

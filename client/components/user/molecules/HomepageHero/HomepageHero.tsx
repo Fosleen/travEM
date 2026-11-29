@@ -8,9 +8,9 @@ import { HomepageData } from "../../../../common/types";
 import Image from "next/image";
 import Link from "next/link";
 
-const HomepageHero: FC<{ homepageContent: Pick<HomepageData, "hero_image_url" | "hero_image_crop"> }> = ({
-  homepageContent,
-}) => {
+const HomepageHero: FC<{
+  homepageContent: Pick<HomepageData, "hero_image_url" | "hero_image_crop">;
+}> = ({ homepageContent }) => {
   const [isDestinationsMenuHereShown, setIsDestinationsMenuHereShown] =
     useState(false);
 
@@ -127,7 +127,10 @@ const HomepageHero: FC<{ homepageContent: Pick<HomepageData, "hero_image_url" | 
       />
 
       <div className="homepage-hero-left">
-        <HomepageImage url={homepageContent.hero_image_url} crop={homepageContent.hero_image_crop} />
+        <HomepageImage
+          url={homepageContent.hero_image_url}
+          crop={homepageContent.hero_image_crop}
+        />
 
         <Image
           className="overlay-icon-2"

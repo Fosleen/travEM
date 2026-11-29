@@ -129,7 +129,9 @@
     color: #fff;
     font-weight: 800;
     cursor: pointer;
-    transition: background 180ms ease, box-shadow 180ms ease,
+    transition:
+      background 180ms ease,
+      box-shadow 180ms ease,
       transform 180ms ease;
 
     &:hover:not(:disabled) {
@@ -283,8 +285,11 @@
   button:not(.article-comment-like-button) {
     border-radius: 6px;
     padding: 6px 8px;
-    transition: background-color 180ms ease, color 180ms ease,
-      box-shadow 180ms ease, transform 180ms ease;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
 
     &:hover:not(:disabled) {
       background: rgba($green, 0.1);

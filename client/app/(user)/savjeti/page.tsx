@@ -8,7 +8,10 @@ import { TIPS_CATEGORY_ICONS } from "@/utils/articleTypeHelpers";
 
 const tipVisuals: Record<string, { title: string; icon: string }> = {
   pakiranje: { title: "Pakiranje", icon: TIPS_CATEGORY_ICONS.pakiranje },
-  "let-avionom": { title: "Let avionom", icon: TIPS_CATEGORY_ICONS["let-avionom"] },
+  "let-avionom": {
+    title: "Let avionom",
+    icon: TIPS_CATEGORY_ICONS["let-avionom"],
+  },
   "organizacija-puta": {
     title: "Novosti i organizacija puta",
     icon: TIPS_CATEGORY_ICONS["organizacija-puta"],
@@ -45,9 +48,7 @@ export default async function TipsPage() {
   const articleTypes = Array.isArray(response)
     ? response
         .filter((type) => Boolean(tipVisuals[type.name]))
-        .sort(
-          (a, b) => tipOrder.indexOf(a.name) - tipOrder.indexOf(b.name)
-        )
+        .sort((a, b) => tipOrder.indexOf(a.name) - tipOrder.indexOf(b.name))
     : [];
 
   return (

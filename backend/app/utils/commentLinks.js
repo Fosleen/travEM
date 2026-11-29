@@ -10,7 +10,9 @@ const parseLink = (text) => {
 
   try {
     const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(text);
-    const url = new URL(hasScheme ? text : "https://" + text.replace(/^\/\//, ""));
+    const url = new URL(
+      hasScheme ? text : "https://" + text.replace(/^\/\//, ""),
+    );
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     return url.username || url.password ? null : url;
   } catch {
@@ -21,7 +23,11 @@ const parseLink = (text) => {
 export const getCommentLinks = (body) =>
   Array.from(body.matchAll(linkPattern), (match) => {
     let text = match[0].replace(/[.,!?;:]+$/, "");
-    for (const [open, close] of [["(", ")"], ["[", "]"], ["{", "}"]]) {
+    for (const [open, close] of [
+      ["(", ")"],
+      ["[", "]"],
+      ["{", "}"],
+    ]) {
       const openingCount = text.split(open).length;
       let closingCount = text.split(close).length;
       while (text.endsWith(close) && closingCount > openingCount) {
@@ -42,7 +48,9 @@ export const getCommentLinks = (body) =>
 export const getPublishedCommentLinks = (comment) =>
   getCommentLinks(comment.body)
     // Published comments with a moderation reason have already passed manual review.
-    .filter(({ href, internal }) =>
-      href && (internal || comment.is_admin_reply || comment.moderation_reason)
+    .filter(
+      ({ href, internal }) =>
+        href &&
+        (internal || comment.is_admin_reply || comment.moderation_reason),
     )
     .map(({ start, end, href }) => ({ start, end, href }));

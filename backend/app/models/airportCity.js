@@ -1,4 +1,4 @@
-import { normalizeAirportCodes } from '../utils/airportCodes.js';
+import { normalizeAirportCodes } from "../utils/airportCodes.js";
 export default (sequelize, DataTypes) => {
   const AirportCity = sequelize.define(
     "airport_city",
@@ -7,7 +7,9 @@ export default (sequelize, DataTypes) => {
       iata_codes: {
         type: DataTypes.JSON,
         allowNull: true,
-        set(value) { this.setDataValue('iata_codes', normalizeAirportCodes(value)); },
+        set(value) {
+          this.setDataValue("iata_codes", normalizeAirportCodes(value));
+        },
       },
       flag_url: { type: DataTypes.STRING(200), allowNull: true },
       is_in_croatia: { type: DataTypes.BOOLEAN(), allowNull: true },
@@ -23,7 +25,7 @@ export default (sequelize, DataTypes) => {
       underscored: true,
       timestamps: false,
       freezeTableName: true,
-    }
+    },
   );
 
   return AirportCity;

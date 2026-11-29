@@ -18,7 +18,8 @@ export default function EditWelcomeNewsletter() {
 
   useEffect(() => {
     const controller = new AbortController();
-    newsletterApi.welcome(controller.signal)
+    newsletterApi
+      .welcome(controller.signal)
       .then(({ imageUrl }) => {
         setSavedUrl(imageUrl);
         setUrl(imageUrl);
@@ -42,7 +43,11 @@ export default function EditWelcomeNewsletter() {
       setUrl(imageUrl);
       notifySuccess("Fotografija je spremljena.");
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Fotografiju nije moguće spremiti.");
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Fotografiju nije moguće spremiti.",
+      );
     } finally {
       setIsSaving(false);
     }
@@ -52,18 +57,27 @@ export default function EditWelcomeNewsletter() {
     <section className="edit-welcome-newsletter">
       <Link href="/admin/sadrzaj">Povratak na Sadržaj</Link>
       <h2>Fotografija newslettera dobrodošlice</h2>
-      <p>Fotografija se prikazuje ispod pozdrava u mailu koji dobivaju novi pretplatnici.</p>
+      <p>
+        Fotografija se prikazuje ispod pozdrava u mailu koji dobivaju novi
+        pretplatnici.
+      </p>
 
       {isLoading && <p role="status">Učitavanje fotografije…</p>}
       {savedUrl !== null && (
         <>
           {savedUrl && !imageError && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={savedUrl} alt="Trenutna fotografija newslettera" onError={() => setImageError(true)} />
+            <img
+              src={savedUrl}
+              alt="Trenutna fotografija newslettera"
+              onError={() => setImageError(true)}
+            />
           )}
           {imageError && <p>Trenutnu fotografiju nije moguće prikazati.</p>}
           <div className="edit-welcome-newsletter-field">
-            <label htmlFor="welcome-newsletter-image-url">HTTPS poveznica na fotografiju</label>
+            <label htmlFor="welcome-newsletter-image-url">
+              HTTPS poveznica na fotografiju
+            </label>
             <Input
               name="welcome-newsletter-image-url"
               type="url"
@@ -75,7 +89,11 @@ export default function EditWelcomeNewsletter() {
             />
           </div>
           <div>
-            <Button adminPrimary disabled={isSaving || !url.trim() || url.trim() === savedUrl} onClick={save}>
+            <Button
+              adminPrimary
+              disabled={isSaving || !url.trim() || url.trim() === savedUrl}
+              onClick={save}
+            >
               {isSaving ? "Spremanje…" : "Spremi fotografiju"}
             </Button>
           </div>

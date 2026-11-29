@@ -1,7 +1,7 @@
 // Distilled from all 35 public Aviokarte articles and 16 city categories on 2026-11-08.
 // Public blog examples are distilled here; never fetch them at generation time.
-export const editorialStyleVersion='aviokarte-regional-v7';
-export const editorialStyle=`Piši za hrvatski blog putujEM s travEM, prema njegovoj rubrici Aviokarte.
+export const editorialStyleVersion = "aviokarte-regional-v7";
+export const editorialStyle = `Piši za hrvatski blog putujEM s travEM, prema njegovoj rubrici Aviokarte.
 U završnom tekstu nemoj navoditi izvore, citate izvora, vanjske poveznice na pravila ili naslove
 poput "Pravila prtljage: Ryanair". Rezervacijske affiliate poveznice dodaje aplikacija.
 Sve cijene u naslovima, opisima i tekstu piši kao cijele eure, bez decimalnih mjesta.

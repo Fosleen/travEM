@@ -26,7 +26,7 @@ const sortBestTimeMonths = (place) => {
       ...plainPlace.best_time_to_visit.months,
     ].sort(
       (a, b) =>
-        MONTH_ORDER.indexOf(a.month_key) - MONTH_ORDER.indexOf(b.month_key)
+        MONTH_ORDER.indexOf(a.month_key) - MONTH_ORDER.indexOf(b.month_key),
     );
   }
 
@@ -182,7 +182,7 @@ class PlacesService {
       (month) =>
         !MONTH_ORDER.includes(month.month_key) ||
         month.avg_temp_c === null ||
-        month.avg_rain_mm === null
+        month.avg_rain_mm === null,
     );
 
     if (hasInvalidMonths) {
@@ -209,7 +209,7 @@ class PlacesService {
               ? true
               : Boolean(bestTimeToVisit.is_enabled),
         },
-        { transaction }
+        { transaction },
       );
     } else {
       await bestTimeRecord.update(
@@ -222,7 +222,7 @@ class PlacesService {
               ? true
               : Boolean(bestTimeToVisit.is_enabled),
         },
-        { transaction }
+        { transaction },
       );
     }
 
@@ -240,7 +240,7 @@ class PlacesService {
         avg_temp_c: month.avg_temp_c,
         avg_rain_mm: month.avg_rain_mm,
       })),
-      { transaction }
+      { transaction },
     );
 
     return bestTimeRecord;
@@ -422,8 +422,8 @@ class PlacesService {
 
       const rows = await Promise.all(
         places.rows.map((place) =>
-          this.enrichPlaceWithFeaturedArticleOverview(place)
-        )
+          this.enrichPlaceWithFeaturedArticleOverview(place),
+        ),
       );
 
       return {
@@ -453,7 +453,7 @@ class PlacesService {
     latitude,
     longitude,
     country_id,
-    best_time_to_visit
+    best_time_to_visit,
   ) {
     const transaction = await db.sequelize.transaction();
 
@@ -474,13 +474,13 @@ class PlacesService {
           longitude: longitude,
           countryId: country_id,
         },
-        { transaction }
+        { transaction },
       );
 
       const bestTimeResponse = await this.upsertBestTimeToVisit(
         place.id,
         best_time_to_visit,
-        transaction
+        transaction,
       );
 
       if (bestTimeResponse?.error) {
@@ -514,7 +514,7 @@ class PlacesService {
     longitude,
     country_id,
     featured_article_id,
-    best_time_to_visit
+    best_time_to_visit,
   ) {
     const transaction = await db.sequelize.transaction();
 
@@ -564,13 +564,13 @@ class PlacesService {
         {
           where: { id: id },
           transaction,
-        }
+        },
       );
 
       const bestTimeResponse = await this.upsertBestTimeToVisit(
         id,
         best_time_to_visit,
-        transaction
+        transaction,
       );
 
       if (bestTimeResponse?.error) {

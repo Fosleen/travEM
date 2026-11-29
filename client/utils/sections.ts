@@ -11,7 +11,7 @@ export async function addSection(
   article_id: number,
   show_visa_info: boolean = false,
   show_best_time_to_visit: boolean = false,
-  show_country_language: boolean = false
+  show_country_language: boolean = false,
 ) {
   const token = localStorage.getItem("jwt");
 
@@ -56,7 +56,7 @@ export async function updateSection(
   icon_id: number | null,
   show_visa_info: boolean = false,
   show_best_time_to_visit: boolean = false,
-  show_country_language: boolean = false
+  show_country_language: boolean = false,
 ) {
   const token = localStorage.getItem("jwt");
 

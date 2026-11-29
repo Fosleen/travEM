@@ -1,6 +1,6 @@
 import { Router } from "express";
-import climate from './climateRoute.js';
-import dealFinder from './dealFinderRoute.js';
+import climate from "./climateRoute.js";
+import dealFinder from "./dealFinderRoute.js";
 import homepage from "./homepageRoute.js";
 import footer from "./footerRoute.js";
 import articleType from "./articleTypeRoute.js";
@@ -28,7 +28,7 @@ import { dashboardAccess } from "../middleware/dashboardAccess.js";
 import { requireAdmin } from "../middleware/articleAccess.js";
 import { listUsers, addUser } from "../controllers/userController.js";
 import subscriber from "./subscriberRoute.js";
-import newsletter from './newsletterRoute.js';
+import newsletter from "./newsletterRoute.js";
 import placeBestTimeToVisit from "./placeBestTimeToVisitRoute.js";
 import countryBestTimeToVisit from "./countryBestTimeToVisitRoute.js";
 import countryLanguage from "./countryLanguageRoute.js";
@@ -42,11 +42,17 @@ import honeymoon from "./honeymoonRoute.js";
 
 const router = new Router();
 router.use(dashboardAccess);
-router.get("/me", verifyToken, (req, res) => res.json({ id: req.user.id, username: req.user.username, is_admin: Number(req.user.is_admin) }));
+router.get("/me", verifyToken, (req, res) =>
+  res.json({
+    id: req.user.id,
+    username: req.user.username,
+    is_admin: Number(req.user.is_admin),
+  }),
+);
 router.get("/users", verifyToken, requireAdmin, listUsers);
 router.post("/users", verifyToken, requireAdmin, addUser);
-router.use('/admin/deal-finder', dealFinder);
-router.use('/admin/climate', climate);
+router.use("/admin/deal-finder", dealFinder);
+router.use("/admin/climate", climate);
 
 router.use("/homepage", homepage);
 router.use("/footer", footer);
@@ -75,7 +81,7 @@ router.use("/videos", video);
 router.use("/affiliates", affiliate);
 router.use("/airport-cities", airportCity);
 router.use("/subscribers", subscriber);
-router.use('/admin/newsletters', newsletter);
+router.use("/admin/newsletters", newsletter);
 router.use("/popup-content", popupContent);
 router.use("/footer-partners", footerPartner);
 router.use("/my-travel-map", myTravelMap);

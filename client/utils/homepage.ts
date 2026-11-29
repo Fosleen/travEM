@@ -65,7 +65,7 @@ export async function updateBanner(
   banner_description: string,
   button_text: string,
   banner_image_url: string,
-  button_url: string
+  button_url: string,
 ) {
   const token = getToken();
 
@@ -97,7 +97,7 @@ export async function updateBanner(
 export async function updateStats(
   flights_nmbr: string,
   videos_nmbr: string,
-  distance_nmbr: string
+  distance_nmbr: string,
 ) {
   const token = getToken();
 

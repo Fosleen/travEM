@@ -64,8 +64,8 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
       });
       const matchingCountries = countries.filter((country) =>
         visitedCountries.some(
-          (visitedCountry) => visitedCountry.cro_name === country.cro_name
-        )
+          (visitedCountry) => visitedCountry.cro_name === country.cro_name,
+        ),
       );
       setMatchingCountries(matchingCountries);
     } catch (error) {
@@ -88,7 +88,7 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
       if (features.length > 0) {
         const clickedCountryName = features[0].properties.name;
         const isCountryInList = matchingCountries.find(
-          (country) => country.eng_name === clickedCountryName
+          (country) => country.eng_name === clickedCountryName,
         );
         if (isCountryInList) {
           router.push(`/destinacija/${toUrlSlug(isCountryInList.cro_name)}`);
@@ -97,7 +97,7 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
         }
       }
     },
-    [matchingCountries, router] // FIXED: Added router to dependencies
+    [matchingCountries, router], // FIXED: Added router to dependencies
   );
 
   const onHover = useCallback((event) => {
@@ -138,7 +138,7 @@ const DestinationsMap: FC<DestinationsMapProps> = ({
           <Pin />
         </Marker>
       )),
-    [visitedPlaces]
+    [visitedPlaces],
   );
 
   return (

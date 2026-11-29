@@ -57,7 +57,7 @@ export default function BestTimeToVisitPlace({
   placeNameDative,
 }: Props) {
   const [placeClimate, setPlaceClimate] = useState<ApiBestTimePlace | null>(
-    null
+    null,
   );
   const [activeMonthKey, setActiveMonthKey] = useState<MonthKey | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,7 +73,7 @@ export default function BestTimeToVisitPlace({
           `${apiUrl}/place-best-time-to-visit/place/${placeId}`,
           {
             cache: "no-store",
-          }
+          },
         );
 
         if (!response.ok) {
@@ -138,7 +138,7 @@ export default function BestTimeToVisitPlace({
 
   const handleMonthKeyDown = (
     event: KeyboardEvent<HTMLDivElement>,
-    month: MonthKey
+    month: MonthKey,
   ) => {
     if (event.key !== "Enter" && event.key !== " ") return;
 
@@ -201,7 +201,7 @@ export default function BestTimeToVisitPlace({
             tabIndex={0}
             onClick={() =>
               setActiveMonthKey((current) =>
-                current === m.month ? null : m.month
+                current === m.month ? null : m.month,
               )
             }
             onKeyDown={(event) => handleMonthKeyDown(event, m.month)}

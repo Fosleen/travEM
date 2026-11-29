@@ -1,14 +1,26 @@
 import db from "../models/index.js";
 import { Op } from "sequelize";
 import axios from "axios";
-import { randomUUID } from 'node:crypto';
-import { newsletterConfig, assertNewsletterProduction } from './newsletter/config.js';
-import { assertNewsletterQueueWrite } from './newsletterService.js';
-import { createWelcomeNewsletterSender } from './newsletter/welcome.js';
-import { getWelcomeImageUrl } from './newsletter/welcomeSettings.js';
+import { randomUUID } from "node:crypto";
+import {
+  newsletterConfig,
+  assertNewsletterProduction,
+} from "./newsletter/config.js";
+import { assertNewsletterQueueWrite } from "./newsletterService.js";
+import { createWelcomeNewsletterSender } from "./newsletter/welcome.js";
+import { getWelcomeImageUrl } from "./newsletter/welcomeSettings.js";
 
-const signupSources = new Set(["footer", "popup", "article_banner", "flight_page"]);
-const sendWelcomeNewsletter = createWelcomeNewsletterSender(process.env, undefined, getWelcomeImageUrl);
+const signupSources = new Set([
+  "footer",
+  "popup",
+  "article_banner",
+  "flight_page",
+]);
+const sendWelcomeNewsletter = createWelcomeNewsletterSender(
+  process.env,
+  undefined,
+  getWelcomeImageUrl,
+);
 
 class SubscriberService {
   async getSubscribers(page, pageSize, search = "") {
@@ -57,9 +69,17 @@ class SubscriberService {
           created_at: { [Op.gte]: thirtyDaysAgo },
         },
       });
-      const signupSources30days = { footer: 0, popup: 0, article_banner: 0, flight_page: 0, unknown: 0 };
+      const signupSources30days = {
+        footer: 0,
+        popup: 0,
+        article_banner: 0,
+        flight_page: 0,
+        unknown: 0,
+      };
       for (const { signup_source } of subscribers30days) {
-        const source = signupSources.has(signup_source) ? signup_source : "unknown";
+        const source = signupSources.has(signup_source)
+          ? signup_source
+          : "unknown";
         signupSources30days[source] += 1;
       }
       return {
@@ -67,13 +87,13 @@ class SubscriberService {
           signupSources30days,
           subscribers30days: subscribers30days.length,
           subscribers7days: subscribers30days.filter(
-            (el) => new Date(el.created_at) > sevenDaysAgo
+            (el) => new Date(el.created_at) > sevenDaysAgo,
           ).length,
           subscribers3days: subscribers30days.filter(
-            (el) => new Date(el.created_at) > threeDaysAgo
+            (el) => new Date(el.created_at) > threeDaysAgo,
           ).length,
           subscribers24hours: subscribers30days.filter(
-            (el) => new Date(el.created_at) > oneDayAgo
+            (el) => new Date(el.created_at) > oneDayAgo,
           ).length,
         },
       };
@@ -92,7 +112,11 @@ class SubscriberService {
   }
 
   async addSubscriber(email, source) {
-    if (typeof email !== "string" || email.length > 200 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim())) {
+    if (
+      typeof email !== "string" ||
+      email.length > 200 ||
+      !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim())
+    ) {
       return [];
     }
     try {
@@ -101,7 +125,10 @@ class SubscriberService {
         signup_source: signupSources.has(source) ? source : null,
       });
       void sendWelcomeNewsletter(subscriber.email).catch((error) => {
-        console.error("Newsletter welcome delivery failed:", error.code || error.name);
+        console.error(
+          "Newsletter welcome delivery failed:",
+          error.code || error.name,
+        );
       });
       return subscriber;
     } catch (error) {
@@ -113,15 +140,24 @@ class SubscriberService {
   async sendNewsletter(subscribers, article, requestKey) {
     const config = newsletterConfig();
     assertNewsletterProduction(config);
-    if (config.mode === 'queue') {
-      const campaign = await assertNewsletterQueueWrite().enqueue(article.id || article.article_id,
-        { key: `manual:${requestKey || randomUUID()}` });
+    if (config.mode === "queue") {
+      const campaign = await assertNewsletterQueueWrite().enqueue(
+        article.id || article.article_id,
+        { key: `manual:${requestKey || randomUUID()}` },
+      );
       return { queued: true, campaignId: campaign.id };
     }
-    const stored = await db.models.Article.findByPk(article.id || article.article_id);
-    if (stored?.is_deal_draft) throw new Error('Newsletter nije dopušten za neodobren Deal Finder nacrt');
-    const review = stored && await db.models.ArticleReview.findByPk(stored.id);
-    if (review && review.status !== "approved") throw new Error("Članak još nije odobren za newsletter.");
+    const stored = await db.models.Article.findByPk(
+      article.id || article.article_id,
+    );
+    if (stored?.is_deal_draft)
+      throw new Error(
+        "Newsletter nije dopušten za neodobren Deal Finder nacrt",
+      );
+    const review =
+      stored && (await db.models.ArticleReview.findByPk(stored.id));
+    if (review && review.status !== "approved")
+      throw new Error("Članak još nije odobren za newsletter.");
     try {
       const body = {
         subscribers,

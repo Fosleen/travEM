@@ -1,6 +1,11 @@
 // Runs only while campaigns remain active; an empty queue leaves no polling timer.
-export function createNewsletterWorker({ queue, subscribe, schedule = setTimeout,
-  cancel = clearTimeout, onError = (error) => console.error('Newsletter worker failed:', error.message),
+export function createNewsletterWorker({
+  queue,
+  subscribe,
+  schedule = setTimeout,
+  cancel = clearTimeout,
+  onError = (error) =>
+    console.error("Newsletter worker failed:", error.message),
 }) {
   let timer = null;
   let running = false;
@@ -11,13 +16,19 @@ export function createNewsletterWorker({ queue, subscribe, schedule = setTimeout
 
   function arm(delay) {
     if (timer !== null) cancel(timer);
-    timer = schedule(() => { timer = null; void tick(); }, delay);
+    timer = schedule(() => {
+      timer = null;
+      void tick();
+    }, delay);
     timer?.unref?.();
   }
 
   function wake() {
     if (stopped) return;
-    if (running) { requested = true; return; }
+    if (running) {
+      requested = true;
+      return;
+    }
     arm(0);
   }
 
@@ -28,9 +39,9 @@ export function createNewsletterWorker({ queue, subscribe, schedule = setTimeout
     let remaining = false;
     try {
       // One recovery read at startup. An empty queue leaves no timer running.
-      if (!await queue.hasWork()) return;
+      if (!(await queue.hasWork())) return;
       for (let i = 0; i < 50; i++) {
-        if (stopped || !await queue.dispatchOne()) break;
+        if (stopped || !(await queue.dispatchOne())) break;
       }
       remaining = await queue.hasWork();
     } catch (error) {

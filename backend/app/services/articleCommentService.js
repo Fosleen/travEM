@@ -2,8 +2,15 @@ import crypto from "crypto";
 import axios from "axios";
 import { Op } from "sequelize";
 import db from "../models/index.js";
-import { EXTERNAL_COMMENT_LINK_REASON, getCommentLinks, getPublishedCommentLinks } from "../utils/commentLinks.js";
-import { isObviousCommentSpam, moderateComment } from "../utils/commentModeration.js";
+import {
+  EXTERNAL_COMMENT_LINK_REASON,
+  getCommentLinks,
+  getPublishedCommentLinks,
+} from "../utils/commentLinks.js";
+import {
+  isObviousCommentSpam,
+  moderateComment,
+} from "../utils/commentModeration.js";
 import { verifyCommentSubmission } from "../utils/commentFormToken.js";
 import articleService from "./articleService.js";
 
@@ -64,7 +71,7 @@ const buildCommentTree = (comments) => {
     replies: [],
   }));
   const commentsById = new Map(
-    plainComments.map((comment) => [comment.id, comment])
+    plainComments.map((comment) => [comment.id, comment]),
   );
   const rootComments = [];
 
@@ -139,7 +146,7 @@ class ArticleCommentService {
   }
 
   async getPublishedComments(articleId) {
-    if (!await articleService.getArticleById(articleId)) return [];
+    if (!(await articleService.getArticleById(articleId))) return [];
     const comments = await db.models.ArticleComment.findAll({
       attributes: PUBLIC_COMMENT_ATTRIBUTES,
       where: {
@@ -196,7 +203,7 @@ class ArticleCommentService {
       raw: true,
     });
     const answeredIds = answeredCommentIds.map(
-      (comment) => comment.parentCommentId
+      (comment) => comment.parentCommentId,
     );
 
     return await db.models.ArticleComment.findAll({
@@ -222,7 +229,11 @@ class ArticleCommentService {
   async addPublicComment(articleId, data, parentCommentId = null) {
     const proof = verifyCommentSubmission(data, articleId);
     if (!proof) {
-      return { error: "Provjera obrasca nije uspjela. Osvježite stranicu i pokušajte ponovno.", statusCode: 400 };
+      return {
+        error:
+          "Provjera obrasca nije uspjela. Osvježite stranicu i pokušajte ponovno.",
+        statusCode: 400,
+      };
     }
     const notifyOnReply = Boolean(data.notify_on_reply || data.notifyOnReply);
     const validation = this.validatePublicPayload({
@@ -235,7 +246,10 @@ class ArticleCommentService {
     }
 
     if (isObviousCommentSpam(validation.payload)) {
-      return { error: "Komentar nije prihvaćen zbog zaštite od neželjenog sadržaja.", statusCode: 400 };
+      return {
+        error: "Komentar nije prihvaćen zbog zaštite od neželjenog sadržaja.",
+        statusCode: 400,
+      };
     }
     const duplicate = await db.models.ArticleComment.findOne({
       where: {
@@ -247,7 +261,11 @@ class ArticleCommentService {
       },
       attributes: ["id"],
     });
-    if (duplicate) return { error: "Ovaj komentar je već poslan. Pričekajte prije ponovnog slanja.", statusCode: 429 };
+    if (duplicate)
+      return {
+        error: "Ovaj komentar je već poslan. Pričekajte prije ponovnog slanja.",
+        statusCode: 429,
+      };
 
     const article = await articleService.getArticleById(articleId);
 
@@ -268,7 +286,10 @@ class ArticleCommentService {
       });
 
       if (!parentComment) {
-        return { error: "Komentar na koji odgovarate nije pronađen", statusCode: 404 };
+        return {
+          error: "Komentar na koji odgovarate nije pronađen",
+          statusCode: 404,
+        };
       }
     }
 
@@ -305,7 +326,10 @@ class ArticleCommentService {
     const normalizedBody = body?.toString().trim();
 
     if (!normalizedBody || normalizedBody.length < 2) {
-      return { error: "Komentar mora sadržavati najmanje 2 znaka", statusCode: 400 };
+      return {
+        error: "Komentar mora sadržavati najmanje 2 znaka",
+        statusCode: 400,
+      };
     }
 
     if (normalizedBody.length > 3000) {
@@ -333,7 +357,10 @@ class ArticleCommentService {
       });
 
       if (!parentComment) {
-        return { error: "Komentar na koji odgovarate nije pronađen", statusCode: 404 };
+        return {
+          error: "Komentar na koji odgovarate nije pronađen",
+          statusCode: 404,
+        };
       }
     }
 
@@ -349,7 +376,8 @@ class ArticleCommentService {
       adminUserId,
     });
 
-    if (parentComment) await this.sendReplyNotification(parentComment, comment, article);
+    if (parentComment)
+      await this.sendReplyNotification(parentComment, comment, article);
 
     return { comment };
   }
@@ -430,7 +458,7 @@ class ArticleCommentService {
         where: {
           id: commentId,
         },
-      }
+      },
     );
   }
 
@@ -458,14 +486,15 @@ class ArticleCommentService {
       status,
       ...(status === COMMENT_STATUS.PUBLISHED &&
         !comment.moderation_reason &&
-        getCommentLinks(comment.body).some(({ internal }) => !internal) &&
-        { moderation_reason: EXTERNAL_COMMENT_LINK_REASON }),
+        getCommentLinks(comment.body).some(({ internal }) => !internal) && {
+          moderation_reason: EXTERNAL_COMMENT_LINK_REASON,
+        }),
       updated_at: new Date(),
     });
 
     if (status === COMMENT_STATUS.PUBLISHED && comment.parentCommentId) {
       const parentComment = await db.models.ArticleComment.findByPk(
-        comment.parentCommentId
+        comment.parentCommentId,
       );
       const article = await db.models.Article.findByPk(comment.articleId);
       await this.sendReplyNotification(parentComment, comment, article);
@@ -476,7 +505,10 @@ class ArticleCommentService {
 
   async likeComment(commentId, visitorId) {
     if (!visitorId || visitorId.toString().length < 12) {
-      return { error: "Identifikator posjetitelja je obavezan", statusCode: 400 };
+      return {
+        error: "Identifikator posjetitelja je obavezan",
+        statusCode: 400,
+      };
     }
 
     const comment = await db.models.ArticleComment.findOne({
@@ -518,7 +550,10 @@ class ArticleCommentService {
 
   async unlikeComment(commentId, visitorId) {
     if (!visitorId || visitorId.toString().length < 12) {
-      return { error: "Identifikator posjetitelja je obavezan", statusCode: 400 };
+      return {
+        error: "Identifikator posjetitelja je obavezan",
+        statusCode: 400,
+      };
     }
 
     const visitorHash = hashVisitorId(visitorId.toString());
@@ -561,28 +596,28 @@ class ArticleCommentService {
         where: {
           unsubscribe_token: token,
         },
-      }
+      },
     );
 
     if (!updatedCount) {
-      return { error: "Pretplata na obavijesti nije pronađena", statusCode: 404 };
+      return {
+        error: "Pretplata na obavijesti nije pronađena",
+        statusCode: 404,
+      };
     }
 
     return { success: true };
   }
 
   async sendReplyNotification(parentComment, reply, article) {
-    if (
-      !parentComment ||
-      !article
-    ) {
+    if (!parentComment || !article) {
       return;
     }
 
     try {
       const recipients = await this.getThreadNotificationRecipients(
         parentComment,
-        reply
+        reply,
       );
 
       const results = await Promise.allSettled(
@@ -609,18 +644,18 @@ class ArticleCommentService {
                 "Content-Type": "application/json",
                 "x-api-key": process.env.X_API_KEY,
               },
-            }
-          )
-        )
+            },
+          ),
+        ),
       );
 
       const failedCount = results.filter(
-        (result) => result.status === "rejected"
+        (result) => result.status === "rejected",
       ).length;
 
       if (failedCount > 0) {
         console.error(
-          `Failed to send ${failedCount} comment reply notification emails`
+          `Failed to send ${failedCount} comment reply notification emails`,
         );
       }
     } catch (error) {
@@ -638,10 +673,10 @@ class ArticleCommentService {
       },
     });
     const plainComments = comments.map((comment) =>
-      comment.get({ plain: true })
+      comment.get({ plain: true }),
     );
     const commentsById = new Map(
-      plainComments.map((comment) => [comment.id, comment])
+      plainComments.map((comment) => [comment.id, comment]),
     );
 
     let rootComment = commentsById.get(parentComment.id);

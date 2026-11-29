@@ -82,7 +82,7 @@ export default function UserViewLayout({
         rootHiddenValue === "1" || bodyHiddenValue === "1";
 
       const activeTocDropup = document.querySelector(
-        ".toc-dropup-trigger.active, .toc-dropup-trigger.open, .toc-dropup-trigger[aria-expanded='true']"
+        ".toc-dropup-trigger.active, .toc-dropup-trigger.open, .toc-dropup-trigger[aria-expanded='true']",
       );
 
       setIsTocDropupActive(Boolean(activeTocDropup) || isHiddenByCssVariable);

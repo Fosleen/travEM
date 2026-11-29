@@ -1,14 +1,11 @@
 import db from "../models/index.js";
 import { isArticlePublicationTime } from "../utils/articlePublicationHours.js";
 import { Op } from "sequelize";
-import {
-  clearCache,
-  clearCacheByPattern,
-} from "../middleware/redis.js";
+import { clearCache, clearCacheByPattern } from "../middleware/redis.js";
 import subscriberService from "../services/subscriberService.js";
-import { newsletterConfig } from '../services/newsletter/config.js';
-import { assertNewsletterQueueWrite } from '../services/newsletterService.js';
-import { scheduledNewsletterKey } from '../services/newsletter/queue.js';
+import { newsletterConfig } from "../services/newsletter/config.js";
+import { assertNewsletterQueueWrite } from "../services/newsletterService.js";
+import { scheduledNewsletterKey } from "../services/newsletter/queue.js";
 
 const DEFAULT_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -57,19 +54,25 @@ const processSchedule = async (schedule) => {
 
   const newsletter = newsletterConfig();
   const shouldSendNewsletter =
-    schedule.notify_subscribers_on_publish && !schedule.newsletter_sent_at && newsletter.production;
+    schedule.notify_subscribers_on_publish &&
+    !schedule.newsletter_sent_at &&
+    newsletter.production;
 
-  if (shouldSendNewsletter && newsletter.mode === 'queue') {
+  if (shouldSendNewsletter && newsletter.mode === "queue") {
     try {
       const campaign = await assertNewsletterQueueWrite().enqueue(article.id, {
         key: scheduledNewsletterKey(article.id, schedule.publish_at),
-        source: 'scheduled', scheduleId: schedule.id,
+        source: "scheduled",
+        scheduleId: schedule.id,
       });
-      await schedule.update({ newsletter_send_started_at: new Date(),
+      await schedule.update({
+        newsletter_send_started_at: new Date(),
         // The worker wakes immediately; do not overwrite a result it may have
         // already persisted while this publication job was still finishing.
-        ...(campaign.status === 'completed'
-          ? { newsletter_sent_at: new Date(), newsletter_send_error: null } : {}) });
+        ...(campaign.status === "completed"
+          ? { newsletter_sent_at: new Date(), newsletter_send_error: null }
+          : {}),
+      });
     } catch (error) {
       // Keep the unstarted marker so the scheduler can retry an enqueue failure.
       await schedule.update({ newsletter_send_error: error.message });
@@ -86,7 +89,7 @@ const processSchedule = async (schedule) => {
       if (subscribers.length > 0) {
         await subscriberService.sendNewsletter(
           subscribers,
-          mapArticleForNewsletter(article)
+          mapArticleForNewsletter(article),
         );
       }
 
@@ -139,9 +142,9 @@ export const processDueArticleSchedules = async () => {
 };
 
 export const startArticleScheduleJob = () => {
-  if (process.env.ARTICLE_SCHEDULE_JOB_ENABLED === 'false') return;
+  if (process.env.ARTICLE_SCHEDULE_JOB_ENABLED === "false") return;
   const intervalMs = Number(
-    process.env.ARTICLE_SCHEDULE_JOB_INTERVAL_MS || DEFAULT_INTERVAL_MS
+    process.env.ARTICLE_SCHEDULE_JOB_INTERVAL_MS || DEFAULT_INTERVAL_MS,
   );
 
   const tick = async () => {

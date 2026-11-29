@@ -1,7 +1,13 @@
 // client/components/user/molecules/BestTimeToVisit/BestTimeToVisit.tsx
 "use client";
 
-import { CSSProperties, KeyboardEvent, useEffect, useMemo, useState } from "react";
+import {
+  CSSProperties,
+  KeyboardEvent,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { apiUrl } from "@/utils/api";
 import { splitClimateNote } from "@/utils/climate";
 import ClimateSource from "@/components/user/atoms/ClimateSource";
@@ -124,7 +130,7 @@ export default function BestTimeToVisit({ countrySlug, countryId }: Props) {
     }
 
     const sortedRegions = [...countryClimate.regions].sort(
-      (a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)
+      (a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0),
     );
 
     const fallback = sortedRegions[0];
@@ -154,7 +160,7 @@ export default function BestTimeToVisit({ countrySlug, countryId }: Props) {
     `Kada je najbolje posjetiti ${getCountryAccusative(countryName)}?`;
 
   const sortedRegions = [...countryClimate.regions].sort(
-    (a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)
+    (a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0),
   );
 
   const climateNote = splitClimateNote(region.note);
@@ -162,7 +168,7 @@ export default function BestTimeToVisit({ countrySlug, countryId }: Props) {
 
   const handleMonthKeyDown = (
     event: KeyboardEvent<HTMLDivElement>,
-    month: MonthKey
+    month: MonthKey,
   ) => {
     if (event.key !== "Enter" && event.key !== " ") return;
 
@@ -224,7 +230,9 @@ export default function BestTimeToVisit({ countrySlug, countryId }: Props) {
           <div className="btv-note-content">
             <p className="btv-note-lead">{noteParts.lead}</p>
 
-            {noteParts.rest && <p className="btv-note-rest">{noteParts.rest}</p>}
+            {noteParts.rest && (
+              <p className="btv-note-rest">{noteParts.rest}</p>
+            )}
           </div>
         </div>
       )}
@@ -240,7 +248,7 @@ export default function BestTimeToVisit({ countrySlug, countryId }: Props) {
             tabIndex={0}
             onClick={() =>
               setActiveMonthKey((current) =>
-                current === m.month ? null : m.month
+                current === m.month ? null : m.month,
               )
             }
             onKeyDown={(event) => handleMonthKeyDown(event, m.month)}

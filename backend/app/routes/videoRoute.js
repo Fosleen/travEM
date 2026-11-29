@@ -1,7 +1,10 @@
 import { Router } from "express";
 import controller from "../controllers/videoController.js";
 import { verifyToken } from "../middleware/jwt_verify.js";
-import { requireArticleAccess, articleMutation } from "../middleware/articleAccess.js";
+import {
+  requireArticleAccess,
+  articleMutation,
+} from "../middleware/articleAccess.js";
 
 const router = new Router();
 
@@ -70,7 +73,12 @@ router.get("/", controller.getVideos);
  *                          $ref: '#/components/schemas/NotAuthorisedResponse'
  *
  */
-router.post("/", verifyToken, requireArticleAccess, articleMutation(controller.addVideo));
+router.post(
+  "/",
+  verifyToken,
+  requireArticleAccess,
+  articleMutation(controller.addVideo),
+);
 
 // PATCH /api/v1/videos/4
 
@@ -124,7 +132,12 @@ router.post("/", verifyToken, requireArticleAccess, articleMutation(controller.a
  *                      schema:
  *                          $ref: '#/components/schemas/ServerErrorResponse'
  */
-router.patch("/:id", verifyToken, requireArticleAccess, articleMutation(controller.patchVideo));
+router.patch(
+  "/:id",
+  verifyToken,
+  requireArticleAccess,
+  articleMutation(controller.patchVideo),
+);
 
 // DELETE /api/v1/videos/4
 
@@ -172,6 +185,11 @@ router.patch("/:id", verifyToken, requireArticleAccess, articleMutation(controll
  *                      schema:
  *                          $ref: '#/components/schemas/ServerErrorResponse'
  */
-router.delete("/:id", verifyToken, requireArticleAccess, articleMutation(controller.deleteVideo));
+router.delete(
+  "/:id",
+  verifyToken,
+  requireArticleAccess,
+  articleMutation(controller.deleteVideo),
+);
 
 export default router;

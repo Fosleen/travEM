@@ -69,7 +69,7 @@ export default async function Page() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([websiteJsonLd, organizationJsonLd]).replace(
             /</g,
-            "\\u003c"
+            "\\u003c",
           ),
         }}
       />

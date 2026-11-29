@@ -73,46 +73,65 @@ const sendNewsletterToSubscribers = async (subscribers, article) => {
         await sendEmail(
           subscriber.email,
           `Novi članak: ${article.article_title}`,
-          emailTemplate
+          emailTemplate,
         );
         return { success: true, email: subscriber.email };
       } catch (error) {
         console.error(`Failed to send to ${subscriber.email}:`, error);
-        return { success: false, email: subscriber.email, error: summarizeError(error) };
+        return {
+          success: false,
+          email: subscriber.email,
+          error: summarizeError(error),
+        };
       }
     };
 
     let results = await Promise.all(batch.map(sendToSubscriber));
     while (
-      results.some((result) => !result.success && isTemporaryAuthFailure(result.error)) &&
+      results.some(
+        (result) => !result.success && isTemporaryAuthFailure(result.error),
+      ) &&
       authRetries < authRetryDelays.length
     ) {
       const delay = authRetryDelays[authRetries++];
-      console.warn("Newsletter SMTP authentication cooldown", { delay, authRetries });
+      console.warn("Newsletter SMTP authentication cooldown", {
+        delay,
+        authRetries,
+      });
       await new Promise((resolve) => setTimeout(resolve, delay));
       // AUTH failed before delivery, so retrying only these recipients is safe.
-      results = await Promise.all(results.map((result) =>
-        !result.success && isTemporaryAuthFailure(result.error)
-          ? sendToSubscriber({ email: result.email })
-          : result
-      ));
+      results = await Promise.all(
+        results.map((result) =>
+          !result.success && isTemporaryAuthFailure(result.error)
+            ? sendToSubscriber({ email: result.email })
+            : result,
+        ),
+      );
     }
     successful += results.filter((result) => result.success).length;
     failedEmails = [...failedEmails, ...results.filter((r) => !r.success)];
 
-    if (results.some((result) => !result.success && isAuthFailure(result.error))) {
+    if (
+      results.some((result) => !result.success && isAuthFailure(result.error))
+    ) {
       // Stop hammering Gmail once authentication remains blocked.
       const remaining = subscribers.slice(i + batchSize);
-      failedEmails.push(...remaining.map((subscriber) => ({
-        success: false,
-        email: subscriber.email,
-        attempted: false,
-        error: { code: "SMTP_AUTH_BLOCKED", message: "Not attempted because SMTP authentication failed" },
-      })));
-      console.error("Newsletter stopped: SMTP authentication blocked", { remaining: remaining.length });
+      failedEmails.push(
+        ...remaining.map((subscriber) => ({
+          success: false,
+          email: subscriber.email,
+          attempted: false,
+          error: {
+            code: "SMTP_AUTH_BLOCKED",
+            message: "Not attempted because SMTP authentication failed",
+          },
+        })),
+      );
+      console.error("Newsletter stopped: SMTP authentication blocked", {
+        remaining: remaining.length,
+      });
       break;
     }
-
   }
 
   const result = {
@@ -120,13 +139,16 @@ const sendNewsletterToSubscribers = async (subscribers, article) => {
     successful,
     failed: failedEmails,
   };
-  console.log("Newsletter delivery summary", JSON.stringify({
-    articleId: article.id,
-    total: subscribers.length,
-    successful,
-    failed: failedEmails.length,
-    failedRecipients: failedEmails,
-  }));
+  console.log(
+    "Newsletter delivery summary",
+    JSON.stringify({
+      articleId: article.id,
+      total: subscribers.length,
+      successful,
+      failed: failedEmails.length,
+      failedRecipients: failedEmails,
+    }),
+  );
   return result;
 };
 
@@ -135,7 +157,9 @@ const sendNewsletter = async (req, res) => {
     const { subscribers, article } = req.body;
     const result = await sendNewsletterToSubscribers(subscribers, article);
     res.status(result.failed.length ? 502 : 200).json({
-      message: result.failed.length ? "Newsletter delivery incomplete" : "Newsletter sent successfully",
+      message: result.failed.length
+        ? "Newsletter delivery incomplete"
+        : "Newsletter sent successfully",
       result,
     });
   } catch (error) {
@@ -154,7 +178,9 @@ const sendCommentReplyNotification = async (req, res) => {
       !reply ||
       !article?.id
     ) {
-      return res.status(400).json({ error: "Invalid comment notification payload" });
+      return res
+        .status(400)
+        .json({ error: "Invalid comment notification payload" });
     }
 
     const html = createReplyNotificationTemplate({
@@ -166,7 +192,7 @@ const sendCommentReplyNotification = async (req, res) => {
     const info = await sendEmail(
       parentComment.email,
       "Netko ti je odgovorio na komentar na blogu putujEM s travEM.",
-      html
+      html,
     );
 
     res.status(200).json({
@@ -175,7 +201,9 @@ const sendCommentReplyNotification = async (req, res) => {
     });
   } catch (error) {
     console.error("Error sending comment reply notification:", error);
-    res.status(500).json({ error: "Failed to send comment reply notification" });
+    res
+      .status(500)
+      .json({ error: "Failed to send comment reply notification" });
   }
 };
 

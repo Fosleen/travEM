@@ -1,26 +1,91 @@
 import { Router } from "express";
 import controller from "../controllers/articleController.js";
-import articleService from '../services/articleService.js';
-import * as articlePoll from '../services/articlePollService.js';
-import {pollRateLimit} from '../middleware/pollRateLimit.js';
-import {requirePollOrigin} from '../utils/articlePollSecurity.js';
+import articleService from "../services/articleService.js";
+import * as articlePoll from "../services/articlePollService.js";
+import { pollRateLimit } from "../middleware/pollRateLimit.js";
+import { requirePollOrigin } from "../utils/articlePollSecurity.js";
 import commentController from "../controllers/articleCommentController.js";
 import { verifyToken } from "../middleware/jwt_verify.js";
-import { requireArticleAccess, authorArticleFields, requireAdmin, articleMutation } from "../middleware/articleAccess.js";
+import {
+  requireArticleAccess,
+  authorArticleFields,
+  requireAdmin,
+  articleMutation,
+} from "../middleware/articleAccess.js";
 import reviewController from "../controllers/articleReviewController.js";
 import { commentRateLimit } from "../middleware/commentRateLimit.js";
 import { getCommentFormToken } from "../utils/commentFormToken.js";
 
 const router = new Router();
-const pollAction=fn=>async(req,res)=>{res.set('Cache-Control','private, no-store');try{const result=await fn(req);return result===null?res.status(204).end():res.json(result);}catch(error){res.status(error.status||503).json({error:error.status?error.message:'Anketa trenutačno nije dostupna. Pokušaj kasnije.'});}};
-router.get('/poll-capabilities',verifyToken,pollAction(()=>articlePoll.pollCapabilities()));
-router.get('/:id/destination-poll',pollAction(req=>articlePoll.getArticlePoll(req.params.id,req.ip||req.socket?.remoteAddress)));
-router.post('/:id/destination-poll/vote',requirePollOrigin,pollRateLimit,pollAction(req=>articlePoll.voteArticlePoll(req.params.id,req.body,req.ip||req.socket?.remoteAddress)));
-router.get('/:id/destination-poll/manage',verifyToken,requireArticleAccess,pollAction(req=>articlePoll.getArticlePoll(req.params.id,null,{manage:true})));
-router.patch('/:id/destination-poll/manage',verifyToken,requireArticleAccess,articleMutation(pollAction(req=>articlePoll.saveArticlePoll(req.params.id,req.body,req.articleTransaction))));
-router.get('/read-more-guides',verifyToken,async(req,res)=>{
-  try{res.json(await articleService.getReadMoreGuides());}
-  catch{res.status(503).json({error:'Prijedlozi vodiča trenutačno nisu dostupni.'});}
+const pollAction = (fn) => async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  try {
+    const result = await fn(req);
+    return result === null ? res.status(204).end() : res.json(result);
+  } catch (error) {
+    res.status(error.status || 503).json({
+      error: error.status
+        ? error.message
+        : "Anketa trenutačno nije dostupna. Pokušaj kasnije.",
+    });
+  }
+};
+router.get(
+  "/poll-capabilities",
+  verifyToken,
+  pollAction(() => articlePoll.pollCapabilities()),
+);
+router.get(
+  "/:id/destination-poll",
+  pollAction((req) =>
+    articlePoll.getArticlePoll(
+      req.params.id,
+      req.ip || req.socket?.remoteAddress,
+    ),
+  ),
+);
+router.post(
+  "/:id/destination-poll/vote",
+  requirePollOrigin,
+  pollRateLimit,
+  pollAction((req) =>
+    articlePoll.voteArticlePoll(
+      req.params.id,
+      req.body,
+      req.ip || req.socket?.remoteAddress,
+    ),
+  ),
+);
+router.get(
+  "/:id/destination-poll/manage",
+  verifyToken,
+  requireArticleAccess,
+  pollAction((req) =>
+    articlePoll.getArticlePoll(req.params.id, null, { manage: true }),
+  ),
+);
+router.patch(
+  "/:id/destination-poll/manage",
+  verifyToken,
+  requireArticleAccess,
+  articleMutation(
+    pollAction((req) =>
+      articlePoll.saveArticlePoll(
+        req.params.id,
+        req.body,
+        req.articleTransaction,
+      ),
+    ),
+  ),
+);
+router.get("/read-more-guides", verifyToken, async (req, res) => {
+  try {
+    res.json(await articleService.getReadMoreGuides());
+  } catch {
+    res
+      .status(503)
+      .json({ error: "Prijedlozi vodiča trenutačno nisu dostupni." });
+  }
 });
 router.get("/manage", verifyToken, reviewController.list);
 router.get("/manage/:id", verifyToken, reviewController.detail);
@@ -77,17 +142,25 @@ router.get("/", controller.getArticles);
 
 router.get("/:articleId/comments/form-token", getCommentFormToken);
 router.get("/:articleId/comments", commentController.getArticleComments);
-router.post("/:articleId/comments", commentRateLimit, commentController.addComment);
-router.post("/:articleId/comments/admin", verifyToken, commentController.addAdminComment);
+router.post(
+  "/:articleId/comments",
+  commentRateLimit,
+  commentController.addComment,
+);
+router.post(
+  "/:articleId/comments/admin",
+  verifyToken,
+  commentController.addAdminComment,
+);
 router.post(
   "/:articleId/comments/:commentId/replies",
   commentRateLimit,
-  commentController.addReply
+  commentController.addReply,
 );
 router.post(
   "/:articleId/comments/:commentId/admin-replies",
   verifyToken,
-  commentController.addAdminComment
+  commentController.addAdminComment,
 );
 
 // GET /api/v1/articles/homepage
@@ -383,7 +456,12 @@ router.get("/:id", controller.getArticleById);
  *
  */
 router.post("/", verifyToken, authorArticleFields, controller.addArticle);
-router.post("/:id/submit-review", verifyToken, requireArticleAccess, articleMutation(reviewController.submit));
+router.post(
+  "/:id/submit-review",
+  verifyToken,
+  requireArticleAccess,
+  articleMutation(reviewController.submit),
+);
 router.post("/:id/review", verifyToken, requireAdmin, reviewController.review);
 
 // PATCH /api/v1/articles/4
@@ -434,7 +512,13 @@ router.post("/:id/review", verifyToken, requireAdmin, reviewController.review);
  *                      schema:
  *                          $ref: '#/components/schemas/ServerErrorResponse'
  */
-router.patch("/:id", verifyToken, requireArticleAccess, authorArticleFields, articleMutation(controller.patchArticle));
+router.patch(
+  "/:id",
+  verifyToken,
+  requireArticleAccess,
+  authorArticleFields,
+  articleMutation(controller.patchArticle),
+);
 
 // PUT /api/v1/articles/country/top
 /**
@@ -482,20 +566,16 @@ router.patch("/:id", verifyToken, requireArticleAccess, authorArticleFields, art
 router.put(
   "/country/top",
   verifyToken,
-  controller.updateOrCreateTopCountryArticle
+  controller.updateOrCreateTopCountryArticle,
 );
 
-router.put(
-  "/place/top",
-  verifyToken,
-  controller.updateOrCreateTopPlaceArticle
-);
+router.put("/place/top", verifyToken, controller.updateOrCreateTopPlaceArticle);
 
 // PUT /api/v1/articles/homepage/1
 router.put(
   "/homepage/:specialTypeId",
   verifyToken,
-  controller.updateOrCreateTopHomepageArticles
+  controller.updateOrCreateTopHomepageArticles,
 );
 
 // DELETE /api/v1/articles/4
@@ -535,7 +615,12 @@ router.put(
  *                          $ref: '#/components/schemas/ServerErrorResponse'
  *
  */
-router.delete("/:id", verifyToken, requireArticleAccess, articleMutation(controller.deleteArticle));
+router.delete(
+  "/:id",
+  verifyToken,
+  requireArticleAccess,
+  articleMutation(controller.deleteArticle),
+);
 
 // DELETE /api/v1/articles/country/top
 /**
@@ -564,13 +649,9 @@ router.delete("/:id", verifyToken, requireArticleAccess, articleMutation(control
 router.delete(
   "/country/top/:id",
   verifyToken,
-  controller.deleteTopCountryArticle
+  controller.deleteTopCountryArticle,
 );
 
-router.delete(
-  "/place/top/:id",
-  verifyToken,
-  controller.deleteTopPlaceArticle
-);
+router.delete("/place/top/:id", verifyToken, controller.deleteTopPlaceArticle);
 
 export default router;

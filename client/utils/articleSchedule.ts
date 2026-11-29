@@ -58,7 +58,7 @@ const pad = (value: number) => value.toString().padStart(2, "0");
 
 export const formatDateTimeInTimeZone = (
   value: string | Date | null | undefined,
-  timeZone: string
+  timeZone: string,
 ) => {
   if (!value) return "-";
 
@@ -71,7 +71,7 @@ export const formatDateTimeInTimeZone = (
 
 export const getUtcOffsetLabel = (
   timeZone: string,
-  value: string | Date = new Date()
+  value: string | Date = new Date(),
 ) => {
   const date = new Date(value);
   const timeZoneParts = getTimeZoneParts(date, timeZone);
@@ -80,9 +80,11 @@ export const getUtcOffsetLabel = (
     timeZoneParts.month - 1,
     timeZoneParts.day,
     timeZoneParts.hour,
-    timeZoneParts.minute
+    timeZoneParts.minute,
   );
-  const offsetHours = Math.round((timeZoneDateAsUtc - date.getTime()) / 3600000);
+  const offsetHours = Math.round(
+    (timeZoneDateAsUtc - date.getTime()) / 3600000,
+  );
 
   if (offsetHours === 0) {
     return "UTC";
@@ -93,24 +95,25 @@ export const getUtcOffsetLabel = (
 
 export const formatDateTimeLocalInput = (
   value: string | Date | null | undefined,
-  timeZone: string
+  timeZone: string,
 ) => {
   if (!value) return "";
 
   const parts = getTimeZoneParts(new Date(value), timeZone);
 
   return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(
-    parts.hour
+    parts.hour,
   )}:${pad(parts.minute)}`;
 };
 
 export const zonedDateTimeLocalToUtcIso = (
   localDateTime: string,
-  timeZone: string
+  timeZone: string,
 ) => {
   if (!localDateTime) return null;
 
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(localDateTime)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(localDateTime))
+    return null;
 
   const [datePart, timePart] = localDateTime.split("T");
   const [year, month, day] = datePart.split("-").map(Number);
@@ -124,13 +127,19 @@ export const zonedDateTimeLocalToUtcIso = (
     timeZoneParts.month - 1,
     timeZoneParts.day,
     timeZoneParts.hour,
-    timeZoneParts.minute
+    timeZoneParts.minute,
   );
 
   let candidate = new Date(utcGuess.getTime() + desiredUtcMs - actualUtcMs);
   for (let attempt = 0; attempt < 3; attempt++) {
     const parts = getTimeZoneParts(candidate, timeZone);
-    const actual = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+    const actual = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+    );
     if (actual === desiredUtcMs) return candidate.toISOString();
     candidate = new Date(candidate.getTime() + desiredUtcMs - actual);
   }
@@ -148,16 +157,22 @@ export const getBrowserTimeZone = () => {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || ZAGREB_TIME_ZONE;
 };
 
-export const getArticleScheduleHoursError = (localDateTime: string, timeZone: string) => {
+export const getArticleScheduleHoursError = (
+  localDateTime: string,
+  timeZone: string,
+) => {
   if (!localDateTime) return "";
   const utc = zonedDateTimeLocalToUtcIso(localDateTime, timeZone);
-  if (!utc) return "Odabrano lokalno vrijeme ne postoji zbog promjene sata. Odaberite drugi termin.";
-  return isArticlePublicationTime(utc) ? "" : "Zakazivanje je dopušteno od 06:00 do 21:59 po Zagrebu.";
+  if (!utc)
+    return "Odabrano lokalno vrijeme ne postoji zbog promjene sata. Odaberite drugi termin.";
+  return isArticlePublicationTime(utc)
+    ? ""
+    : "Zakazivanje je dopušteno od 06:00 do 21:59 po Zagrebu.";
 };
 
 export const getArticleScheduleTimeZoneOptions = (selectedTimeZone: string) => {
   const hasSelectedTimeZone = ARTICLE_SCHEDULE_TIME_ZONES.some(
-    (timeZone) => timeZone.value === selectedTimeZone
+    (timeZone) => timeZone.value === selectedTimeZone,
   );
 
   const options = ARTICLE_SCHEDULE_TIME_ZONES.map((timeZone) => ({
@@ -181,8 +196,16 @@ export const getArticleScheduleTimeZoneOptions = (selectedTimeZone: string) => {
 export const getScheduleStatus = (article: any) => {
   if (article?.review && article.review.status !== "approved") {
     return {
-      label: article.review.status === "changes_requested" ? "Vraćeno na doradu" : article.review.submitted_at ? "Na pregledu" : "Predaja nije dovršena",
-      className: article.review.status === "changes_requested" ? "changes-requested" : "pending-review",
+      label:
+        article.review.status === "changes_requested"
+          ? "Vraćeno na doradu"
+          : article.review.submitted_at
+            ? "Na pregledu"
+            : "Predaja nije dovršena",
+      className:
+        article.review.status === "changes_requested"
+          ? "changes-requested"
+          : "pending-review",
       date: article?.article_schedule?.publish_at || null,
     };
   }

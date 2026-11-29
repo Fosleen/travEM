@@ -26,7 +26,7 @@ passport.use(
     } catch (error) {
       return done(error);
     }
-  })
+  }),
 );
 
 passport.serializeUser((user, done) => {
@@ -111,7 +111,10 @@ export const register = async (req, res, next) => {
       expirationTime,
     });
   } catch (error) {
-    if (error.status) return res.status(error.status).json({ success: false, message: error.message, error: error.message });
+    if (error.status)
+      return res
+        .status(error.status)
+        .json({ success: false, message: error.message, error: error.message });
     return next(error);
   }
 };

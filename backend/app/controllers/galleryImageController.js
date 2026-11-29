@@ -7,7 +7,7 @@ class GalleryImagesController {
       req.body.article_id,
       null,
       null,
-      req.articleTransaction
+      req.articleTransaction,
     );
     if (response.length == 0) {
       res.status(400).json({ error: "Error inserting gallery image" });
@@ -18,8 +18,9 @@ class GalleryImagesController {
 
   async deleteGalleryImage(req, res) {
     const { id } = req.params;
-    const response = await service.deleteGalleryImage(id,
-      req.articleTransaction
+    const response = await service.deleteGalleryImage(
+      id,
+      req.articleTransaction,
     );
     if (response) {
       res.status(200).json({});

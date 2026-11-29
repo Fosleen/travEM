@@ -59,7 +59,7 @@ export interface SearchProps {
 
 export interface DropdownProps {
   selectedValue?: string | number | null;
-  appendTo?: 'self' | HTMLElement;
+  appendTo?: "self" | HTMLElement;
   filterInputAutoFocus?: boolean;
   success?: boolean;
   error?: boolean;

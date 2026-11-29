@@ -18,9 +18,12 @@ export function verifyToken(req, res, next) {
     }
     try {
       const user = await db.models.User.findByPk(decoded.id);
-      if (!user) return res.status(401).json({ error: "Korisnik nije pronađen." });
+      if (!user)
+        return res.status(401).json({ error: "Korisnik nije pronađen." });
       req.user = user;
       next();
-    } catch (error) { next(error); }
+    } catch (error) {
+      next(error);
+    }
   });
 }

@@ -39,7 +39,8 @@ const ArticleHero = ({ article }) => {
       );
       // Whole words that cannot fit beside the float continue below it;
       // a single long word must not push the entire paragraph below the photo.
-      const reserveFullWidth = contentWidth - exclusionWidth < minimumTextWidth - 0.5;
+      const reserveFullWidth =
+        contentWidth - exclusionWidth < minimumTextWidth - 0.5;
       description.style.setProperty(
         "--photo-offset-top",
         `${photoRect.top - paragraphRect.top}px`,
@@ -57,9 +58,9 @@ const ArticleHero = ({ article }) => {
     observer.observe(hero);
     observer.observe(description);
     observer.observe(photo);
-    hero.querySelectorAll(".article-hero-titles, .article-hero-meta").forEach(
-      (element) => observer.observe(element),
-    );
+    hero
+      .querySelectorAll(".article-hero-titles, .article-hero-meta")
+      .forEach((element) => observer.observe(element));
     window.addEventListener("resize", scheduleUpdate);
     updateExclusion();
 
@@ -74,7 +75,8 @@ const ArticleHero = ({ article }) => {
     article.user?.username === "Dox" || article.user?.username === "Ema"
       ? "putujEM s travEM - Ema i Matija"
       : `${article.user?.first_name || ""} ${article.user?.last_name || ""}`.trim();
-  const isReaderAuthor = article.user?.is_admin === 0 || article.user?.is_admin === "0";
+  const isReaderAuthor =
+    article.user?.is_admin === 0 || article.user?.is_admin === "0";
 
   return (
     <div className="article-hero-container" ref={heroRef}>

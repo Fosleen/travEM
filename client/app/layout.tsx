@@ -41,10 +41,10 @@ export default function RootLayout({
       <body className={montserrat.className}>
         <GoogleAnalytics />
         <UXTweak />
-        {(process.env.GLOBAL_CONFIG || process.env.EDGE_CONFIG ||
-          (process.env.NODE_ENV === "development" && process.env.SITE_MODE)) && (
-          <SiteModeWatcher />
-        )}
+        {(process.env.GLOBAL_CONFIG ||
+          process.env.EDGE_CONFIG ||
+          (process.env.NODE_ENV === "development" &&
+            process.env.SITE_MODE)) && <SiteModeWatcher />}
         {children}
       </body>
     </html>

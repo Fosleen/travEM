@@ -125,13 +125,21 @@
       &::-webkit-slider-runnable-track {
         height: 6px;
         border-radius: 32px;
-        background: linear-gradient(to right, $green 0 var(--hero-crop-fill), $greyMiddle var(--hero-crop-fill) 100%);
+        background: linear-gradient(
+          to right,
+          $green 0 var(--hero-crop-fill),
+          $greyMiddle var(--hero-crop-fill) 100%
+        );
       }
 
       &::-moz-range-track {
         height: 6px;
         border-radius: 32px;
-        background: linear-gradient(to right, $green 0 var(--hero-crop-fill), $greyMiddle var(--hero-crop-fill) 100%);
+        background: linear-gradient(
+          to right,
+          $green 0 var(--hero-crop-fill),
+          $greyMiddle var(--hero-crop-fill) 100%
+        );
       }
 
       &::-webkit-slider-thumb {

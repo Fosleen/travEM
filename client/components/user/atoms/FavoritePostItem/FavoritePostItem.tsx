@@ -10,10 +10,14 @@ import { FC } from "react";
 import { Article } from "../../../../common/types";
 
 const FavoritePostItem: FC<{ article: Article }> = ({ article }) => {
-  const articleTypeId = String(article?.articleTypeId ?? article?.article_type_id ?? "");
+  const articleTypeId = String(
+    article?.articleTypeId ?? article?.article_type_id ?? "",
+  );
   const isAirplaneTicket = articleTypeId === ARTICLE_TYPE_AIRPLANE_TICKET_ID;
   const tipIcon = getTipsArticleTypeIcon(articleTypeId);
-  const categoryIcon = isAirplaneTicket ? TIPS_CATEGORY_ICONS["let-avionom"] : tipIcon;
+  const categoryIcon = isAirplaneTicket
+    ? TIPS_CATEGORY_ICONS["let-avionom"]
+    : tipIcon;
   const flagUrl = article?.country?.flag_image_url;
 
   return (
@@ -33,12 +37,26 @@ const FavoritePostItem: FC<{ article: Article }> = ({ article }) => {
                 <div
                   className="favorite-post-item-icon-container"
                   role="img"
-                  aria-label={tipIcon ? "Savjeti" : isAirplaneTicket ? "Aviokarte" : "Zastava države"}
+                  aria-label={
+                    tipIcon
+                      ? "Savjeti"
+                      : isAirplaneTicket
+                        ? "Aviokarte"
+                        : "Zastava države"
+                  }
                 >
                   {categoryIcon ? (
-                    <img className="favorite-post-item-category-icon" src={categoryIcon} alt="" />
+                    <img
+                      className="favorite-post-item-category-icon"
+                      src={categoryIcon}
+                      alt=""
+                    />
                   ) : (
-                    <img className="favorite-post-item-icon" src={flagUrl} alt="" />
+                    <img
+                      className="favorite-post-item-icon"
+                      src={flagUrl}
+                      alt=""
+                    />
                   )}
                 </div>
               )}

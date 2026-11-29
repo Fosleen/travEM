@@ -23,7 +23,10 @@ export interface CommentPayload {
   notifyOnReply: boolean;
 }
 
-export interface AdminArticleComment extends Omit<ArticleComment, "isAdminReply" | "replies"> {
+export interface AdminArticleComment extends Omit<
+  ArticleComment,
+  "isAdminReply" | "replies"
+> {
   email: string | null;
   moderation_reason: string | null;
   article: {
@@ -52,8 +55,12 @@ export async function canPostAdminComment() {
 }
 
 export async function getCommentFormToken(articleId: number) {
-  const response = await fetch(`${apiUrl}/articles/${articleId}/comments/form-token`, { cache: "no-store" });
-  if (!response.ok) throw new Error("Provjera obrasca nije dostupna. Pokušajte ponovno.");
+  const response = await fetch(
+    `${apiUrl}/articles/${articleId}/comments/form-token`,
+    { cache: "no-store" },
+  );
+  if (!response.ok)
+    throw new Error("Provjera obrasca nije dostupna. Pokušajte ponovno.");
   const data = await response.json();
   return data.token as string;
 }
@@ -76,7 +83,7 @@ export async function getArticleComments(articleId: number) {
 
 export async function addArticleComment(
   articleId: number,
-  payload: CommentPayload
+  payload: CommentPayload,
 ) {
   const response = await fetch(`${apiUrl}/articles/${articleId}/comments`, {
     method: "POST",
@@ -99,7 +106,7 @@ export async function addArticleComment(
 export async function addArticleCommentReply(
   articleId: number,
   commentId: number,
-  payload: CommentPayload
+  payload: CommentPayload,
 ) {
   const response = await fetch(
     `${apiUrl}/articles/${articleId}/comments/${commentId}/replies`,
@@ -110,7 +117,7 @@ export async function addArticleCommentReply(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
-    }
+    },
   );
 
   const data = await response.json();
@@ -122,11 +129,7 @@ export async function addArticleCommentReply(
   return data;
 }
 
-async function postAdminComment(
-  articleId: number,
-  path: string,
-  body: string
-) {
+async function postAdminComment(articleId: number, path: string, body: string) {
   const token = getToken();
   const response = await fetch(
     `${apiUrl}/articles/${articleId}/comments/${path}`,
@@ -138,13 +141,15 @@ async function postAdminComment(
         Authorization: token ? `Bearer ${token}` : "",
       },
       body: JSON.stringify({ body }),
-    }
+    },
   );
 
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error || "Administratorski komentar nije moguće poslati.");
+    throw new Error(
+      data.error || "Administratorski komentar nije moguće poslati.",
+    );
   }
 
   return data;
@@ -153,8 +158,11 @@ async function postAdminComment(
 export const addAdminComment = (articleId: number, body: string) =>
   postAdminComment(articleId, "admin", body);
 
-export const addAdminCommentReply = (articleId: number, commentId: number, body: string) =>
-  postAdminComment(articleId, `${commentId}/admin-replies`, body);
+export const addAdminCommentReply = (
+  articleId: number,
+  commentId: number,
+  body: string,
+) => postAdminComment(articleId, `${commentId}/admin-replies`, body);
 
 export async function likeComment(commentId: number, visitorId: string) {
   const response = await fetch(`${apiUrl}/comments/${commentId}/like`, {
@@ -220,7 +228,7 @@ export async function unsubscribeCommentNotifications(token: string) {
       headers: {
         Accept: "application/json",
       },
-    }
+    },
   );
 
   const data = await response.json();
@@ -272,7 +280,7 @@ export async function getAdminComments() {
 
 export async function updateCommentStatus(
   commentId: number,
-  status: "published" | "rejected"
+  status: "published" | "rejected",
 ) {
   const token = getToken();
   const response = await fetch(`${apiUrl}/comments/${commentId}/status`, {

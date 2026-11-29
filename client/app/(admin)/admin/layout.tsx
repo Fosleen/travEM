@@ -8,7 +8,10 @@ import SidebarMenu from "@/components/admin/molecules/SidebarMenu";
 import ScrollToTop from "@/components/atoms/ScrollToTop";
 import "@/components/admin/templates/AdminViewLayout.scss";
 import { AuthProvider } from "@/context/AuthContext";
-import { DashboardUserContext, type DashboardUser } from "@/context/DashboardUserContext";
+import {
+  DashboardUserContext,
+  type DashboardUser,
+} from "@/context/DashboardUserContext";
 import { apiUrl } from "@/utils/api";
 import "@/components/admin/organisms/ArticleReview.scss";
 
@@ -32,7 +35,9 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isChecking, setIsChecking] = useState(true);
-  const [dashboardUser, setDashboardUser] = useState<DashboardUser | null>(null);
+  const [dashboardUser, setDashboardUser] = useState<DashboardUser | null>(
+    null,
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -50,18 +55,30 @@ export default function AdminLayout({
           router.push("/login");
         } else {
           try {
-            const response = await fetch(`${apiUrl}/me`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-            if (!response.ok) { router.replace("/login"); return; }
+            const response = await fetch(`${apiUrl}/me`, {
+              headers: { Authorization: `Bearer ${token}` },
+              cache: "no-store",
+            });
+            if (!response.ok) {
+              router.replace("/login");
+              return;
+            }
             const user = await response.json();
             if (!isMounted) return;
             setDashboardUser(user);
-            if (Number(user.is_admin) !== 1 && pathname !== "/admin/clanci" && !pathname?.startsWith("/admin/clanci/")) {
+            if (
+              Number(user.is_admin) !== 1 &&
+              pathname !== "/admin/clanci" &&
+              !pathname?.startsWith("/admin/clanci/")
+            ) {
               setIsChecking(true);
               router.replace("/admin/clanci");
               return;
             }
             setIsChecking(false);
-          } catch { router.replace("/login"); }
+          } catch {
+            router.replace("/login");
+          }
         }
       };
 
@@ -93,33 +110,39 @@ export default function AdminLayout({
     );
   }
 
-  if (isChecking || (dashboardUser && Number(dashboardUser.is_admin) !== 1 && pathname !== "/admin/clanci" && !pathname?.startsWith("/admin/clanci/"))) {
+  if (
+    isChecking ||
+    (dashboardUser &&
+      Number(dashboardUser.is_admin) !== 1 &&
+      pathname !== "/admin/clanci" &&
+      !pathname?.startsWith("/admin/clanci/"))
+  ) {
     return null;
   }
 
   return (
     <DashboardUserContext.Provider value={dashboardUser}>
-    <AuthProvider>
-      <div className="admin-view-layout-container">
-        <ScrollToTop />
-        <div className="admin-view-sidebar">
-          <SidebarMenu />
+      <AuthProvider>
+        <div className="admin-view-layout-container">
+          <ScrollToTop />
+          <div className="admin-view-sidebar">
+            <SidebarMenu />
+          </div>
+          <div className="admin-view-content">{children}</div>
+          <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="light"
+          />
         </div>
-        <div className="admin-view-content">{children}</div>
-        <ToastContainer
-          position="top-right"
-          autoClose={3000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-        />
-      </div>
-    </AuthProvider>
+      </AuthProvider>
     </DashboardUserContext.Provider>
   );
 }

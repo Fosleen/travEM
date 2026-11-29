@@ -9,27 +9,37 @@ export type ManagedUser = {
   is_admin: number;
 };
 
-export type NewAuthor = Pick<ManagedUser, "username" | "first_name" | "last_name"> & { password: string };
+export type NewAuthor = Pick<
+  ManagedUser,
+  "username" | "first_name" | "last_name"
+> & { password: string };
 
 async function usersRequest(method: "GET" | "POST", body?: NewAuthor) {
   const response = await fetch(`${apiUrl}/users`, {
     method,
     cache: "no-store",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("jwt")}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("jwt")}`,
+    },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Korisnike nije moguće dohvatiti ili spremiti.");
+  if (!response.ok)
+    throw new Error(
+      data.error || "Korisnike nije moguće dohvatiti ili spremiti.",
+    );
   return data;
 }
 
 export const getUsers = async (): Promise<ManagedUser[]> => usersRequest("GET");
-export const addAuthor = async (values: NewAuthor): Promise<ManagedUser> => (await usersRequest("POST", values)).user;
+export const addAuthor = async (values: NewAuthor): Promise<ManagedUser> =>
+  (await usersRequest("POST", values)).user;
 
 export const loginUser = async (
   values: any,
   router: any,
-  { setSubmitting, setUser }: any
+  { setSubmitting, setUser }: any,
 ) => {
   try {
     const response = await fetch(`${apiUrl}/login`, {
@@ -55,7 +65,11 @@ export const loginUser = async (
         });
       }
       notifySuccess("Uspješna prijava!");
-      router.replace(Number(decodedPayload.is_admin) === 1 ? "/admin/deal-finder" : "/admin/clanci");
+      router.replace(
+        Number(decodedPayload.is_admin) === 1
+          ? "/admin/deal-finder"
+          : "/admin/clanci",
+      );
     } else {
       notifyFailure("Neispravni podaci.");
     }

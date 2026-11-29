@@ -59,7 +59,7 @@ class AirplaneTicketPromoService {
       const plainPromo = promo.toJSON();
       const featuredArticle = await this.getFeaturedArticle(
         plainPromo.article_id,
-        includeScheduled
+        includeScheduled,
       );
 
       return {
@@ -100,7 +100,7 @@ class AirplaneTicketPromoService {
           button_text,
           article_id: parsedArticleId,
         },
-        { transaction }
+        { transaction },
       );
 
       await transaction.commit();

@@ -270,7 +270,7 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl, welcome) {
   </head>
 
   <body style="background-color: #f5f5f5; margin: 0; padding: 0; width: 100%">
-    ${welcome ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${welcome.preheader}</div>` : ''}
+    ${welcome ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${welcome.preheader}</div>` : ""}
     <table
       border="0"
       cellpadding="0"
@@ -370,12 +370,15 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl, welcome) {
                     letter-spacing: 0.5px;
                   "
                 >
-                  ${welcome ? 'PRETPLATA JE AKTIVNA' : '📍 NOVI ČLANAK NA BLOGU'}
+                  ${welcome ? "PRETPLATA JE AKTIVNA" : "📍 NOVI ČLANAK NA BLOGU"}
                 </p>
               </td>
             </tr>
 
-            ${welcome ? welcome.body : `
+            ${
+              welcome
+                ? welcome.body
+                : `
             <!-- Main content -->
             <tr>
               <td style="padding: 50px 40px; background-color: #ffffff" class="content-bg mobile-padding">
@@ -477,7 +480,7 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl, welcome) {
                         >
                             <a
                             href="https://www.putujemstravem.com/clanak/${
-                            article.slug || article.id
+                              article.slug || article.id
                             }"
                             target="_blank"
                             class="mobile-button text-white"
@@ -500,7 +503,8 @@ export function renderNewsletterHtml(article, badge, unsubscribeUrl, welcome) {
                     </table>
                   </td>
                 </tr>
-            `}
+            `
+            }
             <!-- Divider -->
             <tr>
               <td style="padding: 0 40px">

@@ -81,12 +81,10 @@ const EditCountry = () => {
   const [colors, setColors] = useState(null);
   const [country, setCountry] = useState<CountriesData | null>(null);
   const [countryLanguage, setCountryLanguage] = useState(null);
-  const [countries, setCountries] = useState<
-    Array<{
-      id: number;
-      name: string;
-    }> | null
-  >(null);
+  const [countries, setCountries] = useState<Array<{
+    id: number;
+    name: string;
+  }> | null>(null);
   const [alreadyAddedCountries, setAlreadyAddedCountries] = useState(null);
   const [countryArrayId, setCountryArrayId] = useState(null);
   const [continents, setContinents] = useState(null);
@@ -171,7 +169,7 @@ const EditCountry = () => {
 
           const bestTimeToVisitPayload = prepareBestTimeToVisitPayload(
             values,
-            selectedCountry
+            selectedCountry,
           );
 
           const countryResponse = await updateCountry({
@@ -194,14 +192,14 @@ const EditCountry = () => {
               values.country_language.id,
               countryLanguagePayload.language_name,
               countryLanguagePayload.is_active,
-              countryLanguagePayload.phrases
+              countryLanguagePayload.phrases,
             );
           } else {
             await addCountryLanguage(
               country.id,
               countryLanguagePayload.language_name,
               countryLanguagePayload.is_active,
-              countryLanguagePayload.phrases
+              countryLanguagePayload.phrases,
             );
           }
 
@@ -475,7 +473,10 @@ const EditCountry = () => {
       }
 
       const _countryData = await getCountryById(_country.data[0].id, true);
-      const _countryLanguageData = await getCountryLanguage(_countryData.id, true);
+      const _countryLanguageData = await getCountryLanguage(
+        _countryData.id,
+        true,
+      );
 
       setCountryLanguage(_countryLanguageData);
 
@@ -491,19 +492,22 @@ const EditCountry = () => {
       setSpecificityImages([
         [
           {
-            id: _countryData.specificities?.[0]?.specificity_images?.[0]?.id || 0,
+            id:
+              _countryData.specificities?.[0]?.specificity_images?.[0]?.id || 0,
             url:
               _countryData.specificities?.[0]?.specificity_images?.[0]?.url ||
               "",
           },
           {
-            id: _countryData.specificities?.[0]?.specificity_images?.[1]?.id || 0,
+            id:
+              _countryData.specificities?.[0]?.specificity_images?.[1]?.id || 0,
             url:
               _countryData.specificities?.[0]?.specificity_images?.[1]?.url ||
               "",
           },
           {
-            id: _countryData.specificities?.[0]?.specificity_images?.[2]?.id || 0,
+            id:
+              _countryData.specificities?.[0]?.specificity_images?.[2]?.id || 0,
             url:
               _countryData.specificities?.[0]?.specificity_images?.[2]?.url ||
               "",
@@ -511,19 +515,22 @@ const EditCountry = () => {
         ],
         [
           {
-            id: _countryData.specificities?.[1]?.specificity_images?.[0]?.id || 0,
+            id:
+              _countryData.specificities?.[1]?.specificity_images?.[0]?.id || 0,
             url:
               _countryData.specificities?.[1]?.specificity_images?.[0]?.url ||
               "",
           },
           {
-            id: _countryData.specificities?.[1]?.specificity_images?.[1]?.id || 0,
+            id:
+              _countryData.specificities?.[1]?.specificity_images?.[1]?.id || 0,
             url:
               _countryData.specificities?.[1]?.specificity_images?.[1]?.url ||
               "",
           },
           {
-            id: _countryData.specificities?.[1]?.specificity_images?.[2]?.id || 0,
+            id:
+              _countryData.specificities?.[1]?.specificity_images?.[2]?.id || 0,
             url:
               _countryData.specificities?.[1]?.specificity_images?.[2]?.url ||
               "",
@@ -613,7 +620,7 @@ const EditCountry = () => {
                           setFieldValue("country_name", value.id);
                           setFieldValue(
                             "best_time_to_visit.title",
-                            getDefaultBestTimeTitle(value.name)
+                            getDefaultBestTimeTitle(value.name),
                           );
                         }}
                         selectedValue={values.country_name}
@@ -824,7 +831,7 @@ const EditCountry = () => {
                               circle
                               onClick={() => {
                                 regionArrayHelpers.push(
-                                  getDefaultBestTimeRegion(regions.length + 1)
+                                  getDefaultBestTimeRegion(regions.length + 1),
                                 );
                               }}
                             >
@@ -1261,7 +1268,9 @@ const EditCountry = () => {
                                                       <div
                                                         className="edit-country-item"
                                                         onClick={() => {
-                                                          toggleDialog(dialogRef);
+                                                          toggleDialog(
+                                                            dialogRef,
+                                                          );
                                                           setSelectedSpecificityImage(
                                                             [imageIndex, index],
                                                           );

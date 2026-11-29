@@ -129,7 +129,7 @@ const tipVisualMap: Record<
 
 const isTipsFeaturedArticle = (article: any) => {
   return parseBooleanValue(
-    article?.is_tips_featured || article?.isTipsFeatured
+    article?.is_tips_featured || article?.isTipsFeatured,
   );
 };
 
@@ -300,7 +300,7 @@ const getFeaturedArticle = (articles: Array<Article>) => {
   if (!articles || articles.length === 0) return null;
 
   const featuredArticle = articles.find((article: any) =>
-    isTipsFeaturedArticle(article)
+    isTipsFeaturedArticle(article),
   );
 
   if (featuredArticle) {
@@ -331,7 +331,7 @@ const TipsAndTricks = ({
 
   const currentPage = parseInt(
     searchParams.get("page") || String(initialPage),
-    10
+    10,
   );
 
   const currentTipVisual = tipVisualMap[tip] || tipVisualMap.pakiranje;
@@ -346,7 +346,7 @@ const TipsAndTricks = ({
   const otherArticles = featuredArticlePreview
     ? articles.filter(
         (article: any) =>
-          Number(article?.id) !== Number((featuredArticlePreview as any)?.id)
+          Number(article?.id) !== Number((featuredArticlePreview as any)?.id),
       )
     : articles;
 

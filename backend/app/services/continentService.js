@@ -62,8 +62,8 @@ class ContinentsService {
               db.sequelize.fn(
                 "COALESCE",
                 db.sequelize.col("date_updated"),
-                db.sequelize.col("date_written")
-              )
+                db.sequelize.col("date_written"),
+              ),
             ),
             "latestArticleDate",
           ],
@@ -80,7 +80,7 @@ class ContinentsService {
       });
 
       const latestCountryIds = latestCountryArticleRows.map(
-        (article) => article.countryId
+        (article) => article.countryId,
       );
 
       const continentCountries = await db.models.Country.findAll({

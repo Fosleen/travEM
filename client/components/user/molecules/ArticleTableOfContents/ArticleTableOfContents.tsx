@@ -10,7 +10,9 @@ const ArticleTableOfContents = ({ article }) => {
   }
 
   const checkIfAtLeastOneSectionHasSubitle = () => {
-    return article.sections.some((section) => section.subtitle && section.section_icon?.url?.trim());
+    return article.sections.some(
+      (section) => section.subtitle && section.section_icon?.url?.trim(),
+    );
   };
 
   if (!checkIfAtLeastOneSectionHasSubitle()) {
@@ -25,7 +27,8 @@ const ArticleTableOfContents = ({ article }) => {
           {article.sections.map((section, index) => {
             const sectionId = `odlomak-${index}`;
             return (
-              section.subtitle && section.section_icon?.url?.trim() && (
+              section.subtitle &&
+              section.section_icon?.url?.trim() && (
                 <TableOfContentsItem
                   key={index}
                   icon={section.section_icon.url.trim()}

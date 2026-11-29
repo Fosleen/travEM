@@ -59,7 +59,10 @@ const getVisitorId = () => {
   return visitorId;
 };
 
-const CommentBody = ({ body, links = [] }: Pick<ArticleComment, "body" | "links">) => {
+const CommentBody = ({
+  body,
+  links = [],
+}: Pick<ArticleComment, "body" | "links">) => {
   let cursor = 0;
   return (
     <p>
@@ -69,7 +72,9 @@ const CommentBody = ({ body, links = [] }: Pick<ArticleComment, "body" | "links"
         return (
           <Fragment key={start}>
             {precedingText}
-            <a href={href} rel="ugc nofollow">{body.slice(start, end)}</a>
+            <a href={href} rel="ugc nofollow">
+              {body.slice(start, end)}
+            </a>
           </Fragment>
         );
       })}
@@ -110,9 +115,21 @@ const CommentForm = ({
 }) => (
   <form className="article-comments-form" onSubmit={onSubmit} noValidate>
     {!isAdminForm && (
-      <label className="article-comments-honeypot" aria-hidden="true" htmlFor={`${id}-website`}>
+      <label
+        className="article-comments-honeypot"
+        aria-hidden="true"
+        htmlFor={`${id}-website`}
+      >
         Web stranica
-        <input id={`${id}-website`} name="website" value={form.website} onChange={onChange} tabIndex={-1} autoComplete="off" maxLength={200} />
+        <input
+          id={`${id}-website`}
+          name="website"
+          value={form.website}
+          onChange={onChange}
+          tabIndex={-1}
+          autoComplete="off"
+          maxLength={200}
+        />
       </label>
     )}
     {!isAdminForm && (
@@ -182,7 +199,11 @@ const CommentForm = ({
 
     <div className="article-comments-form-actions">
       {onCancel && (
-        <button type="button" className="article-comments-secondary-button" onClick={onCancel}>
+        <button
+          type="button"
+          className="article-comments-secondary-button"
+          onClick={onCancel}
+        >
           Odustani
         </button>
       )}
@@ -197,8 +218,12 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   const [formToken, setFormToken] = useState("");
   const [comments, setComments] = useState<ArticleComment[]>([]);
   const [mainForm, setMainForm] = useState<CommentFormState>(emptyForm);
-  const [replyForms, setReplyForms] = useState<Record<number, CommentFormState>>({});
-  const [adminReplyForms, setAdminReplyForms] = useState<Record<number, string>>({});
+  const [replyForms, setReplyForms] = useState<
+    Record<number, CommentFormState>
+  >({});
+  const [adminReplyForms, setAdminReplyForms] = useState<
+    Record<number, string>
+  >({});
   const [openReplyId, setOpenReplyId] = useState<number | null>(null);
   const [openAdminReplyId, setOpenAdminReplyId] = useState<number | null>(null);
   const [likedCommentIds, setLikedCommentIds] = useState<number[]>([]);
@@ -212,7 +237,7 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   const totalComments = useMemo(() => {
     return comments.reduce(
       (total, comment) => total + 1 + (comment.replies?.length || 0),
-      0
+      0,
     );
   }, [comments]);
 
@@ -224,12 +249,18 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   useEffect(() => {
     let active = true;
     setFormToken("");
-    const refresh = () => getCommentFormToken(articleId)
-      .then(token => { if (active) setFormToken(token); })
-      .catch(() => {});
+    const refresh = () =>
+      getCommentFormToken(articleId)
+        .then((token) => {
+          if (active) setFormToken(token);
+        })
+        .catch(() => {});
     refresh();
     const timer = window.setInterval(refresh, 60 * 60 * 1000);
-    return () => { active = false; window.clearInterval(timer); };
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, [articleId]);
 
   useEffect(() => {
@@ -260,9 +291,13 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   useEffect(() => {
     let active = true;
     canPostAdminComment()
-      .then((allowed) => { if (active) setIsAdmin(allowed); })
+      .then((allowed) => {
+        if (active) setIsAdmin(allowed);
+      })
       .catch(() => {});
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const updateMainForm = (event) => {
@@ -310,7 +345,7 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
       const result = await addArticleComment(articleId, {
         ...mainForm,
-        formToken: formToken || await getCommentFormToken(articleId),
+        formToken: formToken || (await getCommentFormToken(articleId)),
       });
       const username = rememberUsername(mainForm.username);
       setMainForm({ ...emptyForm, username });
@@ -339,11 +374,10 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
         ...emptyForm,
         username: savedUsername,
       };
-      const result = await addArticleCommentReply(
-        articleId,
-        commentId,
-        { ...submittedForm, formToken: formToken || await getCommentFormToken(articleId) }
-      );
+      const result = await addArticleCommentReply(articleId, commentId, {
+        ...submittedForm,
+        formToken: formToken || (await getCommentFormToken(articleId)),
+      });
       const username = rememberUsername(submittedForm.username);
       setReplyForms((current) => ({
         ...current,
@@ -371,7 +405,11 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
     setError("");
 
     try {
-      await addAdminCommentReply(articleId, commentId, adminReplyForms[commentId] || "");
+      await addAdminCommentReply(
+        articleId,
+        commentId,
+        adminReplyForms[commentId] || "",
+      );
       setAdminReplyForms((current) => ({ ...current, [commentId]: "" }));
       setOpenAdminReplyId(null);
       setMessage("Admin odgovor je objavljen.");
@@ -395,7 +433,9 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
     saveLikedCommentIds(nextLikedIds);
     setLikedCommentIds(nextLikedIds);
-    setComments((current) => updateCommentLikeCount(current, comment.id, result.likeCount));
+    setComments((current) =>
+      updateCommentLikeCount(current, comment.id, result.likeCount),
+    );
 
     if (!isLiked) {
       setAnimatingLikeId(comment.id);
@@ -405,7 +445,7 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
   const handleDelete = async (commentId: number) => {
     const confirmed = window.confirm(
-      "Želite li obrisati ovaj komentar i njegove odgovore?"
+      "Želite li obrisati ovaj komentar i njegove odgovore?",
     );
 
     if (!confirmed) {
@@ -427,7 +467,7 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   const updateCommentLikeCount = (
     currentComments: ArticleComment[],
     commentId: number,
-    likeCount: number
+    likeCount: number,
   ) =>
     currentComments.map((comment) => {
       if (comment.id === commentId) {
@@ -436,7 +476,11 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
       return {
         ...comment,
-        replies: updateCommentLikeCount(comment.replies || [], commentId, likeCount),
+        replies: updateCommentLikeCount(
+          comment.replies || [],
+          commentId,
+          likeCount,
+        ),
       };
     });
 
@@ -489,7 +533,7 @@ const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
               type="button"
               onClick={() => {
                 setOpenAdminReplyId(
-                  openAdminReplyId === comment.id ? null : comment.id
+                  openAdminReplyId === comment.id ? null : comment.id,
                 );
                 setOpenReplyId(null);
               }}

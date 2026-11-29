@@ -8,7 +8,10 @@ import Input from "@/components/atoms/Input";
 import { notifyFailure, notifySuccess } from "@/components/atoms/Toast/Toast";
 import { useRouter } from "next/navigation";
 import HeroCropPreview from "./HeroCropPreview";
-import { defaultHeroImageCrop, type HeroImageCrop } from "@/utils/heroImageCrop";
+import {
+  defaultHeroImageCrop,
+  type HeroImageCrop,
+} from "@/utils/heroImageCrop";
 
 const EditHero = () => {
   const [savedUrl, setSavedUrl] = useState<string | null>(null);
@@ -21,7 +24,8 @@ const EditHero = () => {
   const fetchData = async () => {
     try {
       const content = await getHomepage(true);
-      if (!content || typeof content !== "object") throw new Error("Homepage data unavailable");
+      if (!content || typeof content !== "object")
+        throw new Error("Homepage data unavailable");
       const imageUrl = content.hero_image_url ?? "";
       setSavedUrl(imageUrl);
       setUrl(imageUrl);
@@ -42,7 +46,10 @@ const EditHero = () => {
     setIsSaving(true);
     try {
       const updatedContent = await updateHeroImage(imageUrl, crop);
-      if (updatedContent?.hero_image_url !== imageUrl || !updatedContent.hero_image_crop) {
+      if (
+        updatedContent?.hero_image_url !== imageUrl ||
+        !updatedContent.hero_image_crop
+      ) {
         throw new Error("Hero image update failed");
       }
       setSavedUrl(imageUrl);
@@ -86,15 +93,23 @@ const EditHero = () => {
         </div>
       )}
       <HeroCropPreview
-        url={isUrlShown ? url.trim() : savedUrl ?? ""}
+        url={isUrlShown ? url.trim() : (savedUrl ?? "")}
         crop={crop}
         editable={isUrlShown && !isSaving}
-        onChange={(device, frameCrop) => setCrop((previous) => ({ ...previous, [device]: frameCrop }))}
-        onShadeChange={(topShade) => setCrop((previous) => ({ ...previous, topShade }))}
+        onChange={(device, frameCrop) =>
+          setCrop((previous) => ({ ...previous, [device]: frameCrop }))
+        }
+        onShadeChange={(topShade) =>
+          setCrop((previous) => ({ ...previous, topShade }))
+        }
       />
       {isUrlShown && (
         <div className="edit-hero-buttons">
-          <Button adminPrimary disabled={!url.trim() || isSaving} onClick={handleSave}>
+          <Button
+            adminPrimary
+            disabled={!url.trim() || isSaving}
+            onClick={handleSave}
+          >
             spremi promjene
           </Button>
           <Button white disabled={isSaving} onClick={handleCancel}>

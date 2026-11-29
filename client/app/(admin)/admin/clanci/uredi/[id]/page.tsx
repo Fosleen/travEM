@@ -4,14 +4,17 @@
 import { getArticleScheduleHoursError } from "@/utils/articleSchedule";
 import ArticleSchedulePicker from "@/components/admin/organisms/ArticleSchedulePicker";
 import ArticleDestinationPollEditor from "@/components/admin/organisms/ArticleDestinationPollEditor";
-import {articlePollForSave} from "@/utils/articlePoll.mjs";
-import {articlePollApi} from "@/utils/articlePollApi";
+import { articlePollForSave } from "@/utils/articlePoll.mjs";
+import { articlePollApi } from "@/utils/articlePollApi";
 import ArticleReadMoreSuggestions from "@/components/admin/organisms/ArticleReadMoreSuggestions";
-import {isReadMoreSection,orderReadMoreSections} from "@/utils/articleReadMore.mjs";
+import {
+  isReadMoreSection,
+  orderReadMoreSections,
+} from "@/utils/articleReadMore.mjs";
 
 import { useParams, useRouter } from "next/navigation";
-import Link from 'next/link';
-import DealDraftActions from '@/components/admin/organisms/DealDraftActions';
+import Link from "next/link";
+import DealDraftActions from "@/components/admin/organisms/DealDraftActions";
 import "./EditArticle.scss";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
@@ -123,7 +126,7 @@ const EditArticle = () => {
   const [countries, setCountries] = useState<CountriesData | string>("");
   const [places, setPlaces] = useState<PlacesData | string>("");
   const [sectionIcons, setSectionIcons] = useState<SectionIconsData | string>(
-    ""
+    "",
   );
   const [affiliateLinks, setAffiliateLinks] = useState([]);
   const [selectedCountryId, setSelectedCountryId] = useState("");
@@ -135,9 +138,9 @@ const EditArticle = () => {
   const [imageType, setImageType] = useState<string | null>(null);
   const [sectionSelected, setSectionSelected] = useState<number>(0);
   const [mainArticleImage, setMainArticleImage] = useState<string>("");
-  const [sectionImages, setSectionImages] = useState<Array<Array<SectionImage>>>(
-    []
-  );
+  const [sectionImages, setSectionImages] = useState<
+    Array<Array<SectionImage>>
+  >([]);
   const [otherArticleImages, setOtherArticleImages] = useState([]);
   const [isSubmitClicked, setIsSubmitClicked] = useState(false);
 
@@ -153,11 +156,10 @@ const EditArticle = () => {
   const [shouldUpdateArticleDate, setShouldUpdateArticleDate] = useState(false);
   const [isScheduleChecked, setIsScheduleChecked] = useState(false);
   const [scheduleDateTime, setScheduleDateTime] = useState("");
-  const [scheduleTimezone, setScheduleTimezone] = useState(getBrowserTimeZone());
-  const [
-    notifySubscribersOnPublish,
-    setNotifySubscribersOnPublish,
-  ] = useState(false);
+  const [scheduleTimezone, setScheduleTimezone] =
+    useState(getBrowserTimeZone());
+  const [notifySubscribersOnPublish, setNotifySubscribersOnPublish] =
+    useState(false);
 
   const handleSave = async (values: any, reviewDecision?: object) => {
     console.log("=== HANDLE SAVE STARTED ===");
@@ -169,10 +171,12 @@ const EditArticle = () => {
     }
 
     console.log("✅ Images validated");
-    const canEditSchedule = !isAdmin || getScheduleStatus(article).className === "scheduled";
-    const publishAt = canEditSchedule && isScheduleChecked
-      ? zonedDateTimeLocalToUtcIso(scheduleDateTime, scheduleTimezone)
-      : null;
+    const canEditSchedule =
+      !isAdmin || getScheduleStatus(article).className === "scheduled";
+    const publishAt =
+      canEditSchedule && isScheduleChecked
+        ? zonedDateTimeLocalToUtcIso(scheduleDateTime, scheduleTimezone)
+        : null;
     const shouldSendSchedulePayload = canEditSchedule;
 
     if (canEditSchedule && isScheduleChecked && !publishAt) {
@@ -185,7 +189,10 @@ const EditArticle = () => {
       return;
     }
 
-    const scheduleError = canEditSchedule && isScheduleChecked ? getArticleScheduleHoursError(scheduleDateTime, scheduleTimezone) : "";
+    const scheduleError =
+      canEditSchedule && isScheduleChecked
+        ? getArticleScheduleHoursError(scheduleDateTime, scheduleTimezone)
+        : "";
     if (scheduleError) {
       notifyFailure(scheduleError);
       return;
@@ -193,17 +200,25 @@ const EditArticle = () => {
 
     const result = await Swal.fire({
       title: "Jeste li sigurni?",
-      text: !isAdmin ? "Poslat ćete izmjene članka administratoru na pregled." : article.review?.status !== "approved" && article.review ? "Spremit ćete izmjene članka za pregled." : article.is_deal_draft
-        ? "Spremit ćete izmjene nacrta. Članak ostaje skriven javnosti."
-        : isScheduleChecked
-        ? "Spremit ćete izmjene i zakazati objavu članka"
-        : "Objavit ćete ovaj uređeni članak",
+      text: !isAdmin
+        ? "Poslat ćete izmjene članka administratoru na pregled."
+        : article.review?.status !== "approved" && article.review
+          ? "Spremit ćete izmjene članka za pregled."
+          : article.is_deal_draft
+            ? "Spremit ćete izmjene nacrta. Članak ostaje skriven javnosti."
+            : isScheduleChecked
+              ? "Spremit ćete izmjene i zakazati objavu članka"
+              : "Objavit ćete ovaj uređeni članak",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#2BAC82",
       cancelButtonColor: "#AC2B2B",
       cancelButtonText: "Odustani",
-      confirmButtonText: !isAdmin ? "Pošalji na pregled" : reviewDecision ? "Spremi i potvrdi odluku" : "Spremi izmjene",
+      confirmButtonText: !isAdmin
+        ? "Pošalji na pregled"
+        : reviewDecision
+          ? "Spremi i potvrdi odluku"
+          : "Spremi izmjene",
     });
 
     console.log("Swal result:", result);
@@ -219,7 +234,7 @@ const EditArticle = () => {
       let metatagsString = "";
       values.metatags.forEach(
         (el, index) =>
-          (metatagsString += `${index !== 0 ? ", " : ""}${el.metatag_text}`)
+          (metatagsString += `${index !== 0 ? ", " : ""}${el.metatag_text}`),
       );
       console.log("Metatags string:", metatagsString);
 
@@ -263,15 +278,14 @@ const EditArticle = () => {
         shouldSendSchedulePayload
           ? (!isAdmin || isScheduleChecked) && notifySubscribersOnPublish
           : undefined,
-        isAdmin ? myTravelMapEnabled : undefined
+        isAdmin ? myTravelMapEnabled : undefined,
       );
 
       console.log("✅ Article updated:", articleResponse);
 
       if (isAdmin && affiliateLinks.length > 0) {
-        const persistedAffiliateLinks = await persistAffiliatePartners(
-          affiliateLinks
-        );
+        const persistedAffiliateLinks =
+          await persistAffiliatePartners(affiliateLinks);
         setAffiliateLinks(persistedAffiliateLinks);
         await saveArticleAffiliateLinks(article.id, persistedAffiliateLinks);
       }
@@ -279,84 +293,96 @@ const EditArticle = () => {
       console.log(
         "2️⃣ Updating sections...",
         values.sections.length,
-        "sections"
+        "sections",
       );
 
-      if (Number(values.article_type)===2 && articlePollForSave(values)) await articlePollApi(`${article.id}/destination-poll/manage`,articlePollForSave(values),true);
+      if (Number(values.article_type) === 2 && articlePollForSave(values))
+        await articlePollApi(
+          `${article.id}/destination-poll/manage`,
+          articlePollForSave(values),
+          true,
+        );
       await Promise.all(
-        orderReadMoreSections(values.sections,sectionImages).map(async ({section:el,sourceIndex}, index) => {
-          console.log(
-            `   Section ${index + 1}:`,
-            el.section_id ? "UPDATE" : "CREATE"
-          );
-
-          if (el.section_id) {
-            const sectionResponse = await updateSection(
-              el.section_id,
-              el.section_text,
-              el.section_subtitle,
-              index + 1,
-              el.section_url_title,
-              el.section_url_link,
-              el.section_icon,
-              Boolean(el.show_visa_info),
-              Boolean(el.show_best_time_to_visit),
-              Boolean(el.show_country_language)
-            );
-
-            console.log(`   ✅ Section ${index + 1} updated:`, sectionResponse);
-
-            const newImages =
-              sectionImages[sourceIndex]?.filter((img) => !img.id) || [];
+        orderReadMoreSections(values.sections, sectionImages).map(
+          async ({ section: el, sourceIndex }, index) => {
             console.log(
-              `   Adding ${newImages.length} new images to section ${index + 1}`
+              `   Section ${index + 1}:`,
+              el.section_id ? "UPDATE" : "CREATE",
             );
 
-            await Promise.all(
-              newImages.map(async (image: SectionImage) => {
-                const imgResponse = await addSectionImage(
-                  image.url,
-                  el.section_id,
-                  image.width,
-                  image.height
-                );
-                console.log(`   ✅ Image added:`, imgResponse);
-                return imgResponse;
-              })
-            );
-          } else {
-            const response = await addSection(
-              el.section_text,
-              el.section_subtitle,
-              index + 1,
-              el.section_url_title,
-              el.section_url_link,
-              el.section_icon,
-              article.id,
-              Boolean(el.show_visa_info),
-              Boolean(el.show_best_time_to_visit),
-              Boolean(el.show_country_language)
-            );
+            if (el.section_id) {
+              const sectionResponse = await updateSection(
+                el.section_id,
+                el.section_text,
+                el.section_subtitle,
+                index + 1,
+                el.section_url_title,
+                el.section_url_link,
+                el.section_icon,
+                Boolean(el.show_visa_info),
+                Boolean(el.show_best_time_to_visit),
+                Boolean(el.show_country_language),
+              );
 
-            console.log(`   ✅ Section ${index + 1} created:`, response);
+              console.log(
+                `   ✅ Section ${index + 1} updated:`,
+                sectionResponse,
+              );
 
-            const newImages = sectionImages[sourceIndex] || [];
-            console.log(`   Adding ${newImages.length} images to new section`);
+              const newImages =
+                sectionImages[sourceIndex]?.filter((img) => !img.id) || [];
+              console.log(
+                `   Adding ${newImages.length} new images to section ${index + 1}`,
+              );
 
-            await Promise.all(
-              newImages.map(async (image: SectionImage) => {
-                const imgResponse = await addSectionImage(
-                  image.url,
-                  response.id,
-                  image.width,
-                  image.height
-                );
-                console.log(`   ✅ Image added to new section:`, imgResponse);
-                return imgResponse;
-              })
-            );
-          }
-        })
+              await Promise.all(
+                newImages.map(async (image: SectionImage) => {
+                  const imgResponse = await addSectionImage(
+                    image.url,
+                    el.section_id,
+                    image.width,
+                    image.height,
+                  );
+                  console.log(`   ✅ Image added:`, imgResponse);
+                  return imgResponse;
+                }),
+              );
+            } else {
+              const response = await addSection(
+                el.section_text,
+                el.section_subtitle,
+                index + 1,
+                el.section_url_title,
+                el.section_url_link,
+                el.section_icon,
+                article.id,
+                Boolean(el.show_visa_info),
+                Boolean(el.show_best_time_to_visit),
+                Boolean(el.show_country_language),
+              );
+
+              console.log(`   ✅ Section ${index + 1} created:`, response);
+
+              const newImages = sectionImages[sourceIndex] || [];
+              console.log(
+                `   Adding ${newImages.length} images to new section`,
+              );
+
+              await Promise.all(
+                newImages.map(async (image: SectionImage) => {
+                  const imgResponse = await addSectionImage(
+                    image.url,
+                    response.id,
+                    image.width,
+                    image.height,
+                  );
+                  console.log(`   ✅ Image added to new section:`, imgResponse);
+                  return imgResponse;
+                }),
+              );
+            }
+          },
+        ),
       );
 
       console.log("✅ All sections updated");
@@ -365,7 +391,9 @@ const EditArticle = () => {
         .map((section) => section.id)
         .filter(
           (sectionId) =>
-            !values.sections.some((section) => section.section_id === sectionId)
+            !values.sections.some(
+              (section) => section.section_id === sectionId,
+            ),
         );
 
       console.log("3️⃣ Deleting removed sections:", removedSections);
@@ -375,31 +403,36 @@ const EditArticle = () => {
           const deleteResponse = await deleteSection(id);
           console.log(`   ✅ Section ${id} deleted:`, deleteResponse);
           return deleteResponse;
-        })
+        }),
       );
 
       console.log("✅ Removed sections deleted");
 
-      const removedSectionImages = article.sections.flatMap((originalSection) => {
-         const currentSectionIndex = values.sections.findIndex(
-          (section: any) => section.section_id === originalSection.id
-        );
-
-        if (currentSectionIndex === -1) {
-          return [];
-        }
-
-        const currentImagesForSection = sectionImages[currentSectionIndex] || [];
-
-        return originalSection.section_images
-          .map((image: SectionImage) => image.id)
-          .filter(
-            (imageId: number) =>
-              !currentImagesForSection.some((img: SectionImage) => img.id === imageId)
+      const removedSectionImages = article.sections.flatMap(
+        (originalSection) => {
+          const currentSectionIndex = values.sections.findIndex(
+            (section: any) => section.section_id === originalSection.id,
           );
-      });
 
-const flatRemovedImages = removedSectionImages;
+          if (currentSectionIndex === -1) {
+            return [];
+          }
+
+          const currentImagesForSection =
+            sectionImages[currentSectionIndex] || [];
+
+          return originalSection.section_images
+            .map((image: SectionImage) => image.id)
+            .filter(
+              (imageId: number) =>
+                !currentImagesForSection.some(
+                  (img: SectionImage) => img.id === imageId,
+                ),
+            );
+        },
+      );
+
+      const flatRemovedImages = removedSectionImages;
       console.log("4️⃣ Deleting removed section images:", flatRemovedImages);
 
       await Promise.all(
@@ -407,7 +440,7 @@ const flatRemovedImages = removedSectionImages;
           const deleteResponse = await deleteSectionImage(id);
           console.log(`   ✅ Section image ${id} deleted:`, deleteResponse);
           return deleteResponse;
-        })
+        }),
       );
 
       console.log("✅ Removed section images deleted");
@@ -421,11 +454,11 @@ const flatRemovedImages = removedSectionImages;
             image.url,
             article.id,
             image.height,
-            image.width
+            image.width,
           );
           console.log(`   ✅ Gallery image added:`, imgResponse);
           return imgResponse;
-        })
+        }),
       );
 
       console.log("✅ Gallery images added");
@@ -433,7 +466,7 @@ const flatRemovedImages = removedSectionImages;
       const removedGalleryImages = article.gallery_images
         .map((image: GalleryImage) => image.id)
         .filter(
-          (imageId) => !otherArticleImages.some((img) => img.id === imageId)
+          (imageId) => !otherArticleImages.some((img) => img.id === imageId),
         );
 
       console.log("6️⃣ Deleting removed gallery images:", removedGalleryImages);
@@ -443,7 +476,7 @@ const flatRemovedImages = removedSectionImages;
           const deleteResponse = await deleteGalleryImage(id);
           console.log(`   ✅ Gallery image ${id} deleted:`, deleteResponse);
           return deleteResponse;
-        })
+        }),
       );
 
       console.log("✅ Gallery images deleted");
@@ -492,10 +525,17 @@ const flatRemovedImages = removedSectionImages;
       }
 
       if (!isAdmin) await articleReviewAction(article.id, "submit-review");
-      if (isAdmin && reviewDecision) await articleReviewAction(article.id, "review", reviewDecision);
+      if (isAdmin && reviewDecision)
+        await articleReviewAction(article.id, "review", reviewDecision);
       console.log("=== UPDATE COMPLETE ===");
       router.push("/admin/clanci");
-      notifySuccess(!isAdmin ? "Izmjene su poslane na pregled." : reviewDecision ? "Odluka o članku je spremljena." : "Uspješno uređen članak!");
+      notifySuccess(
+        !isAdmin
+          ? "Izmjene su poslane na pregled."
+          : reviewDecision
+            ? "Odluka o članku je spremljena."
+            : "Uspješno uređen članak!",
+      );
     } catch (error) {
       console.error("❌ ERROR in handleSave:", error);
       console.error("Error details:", {
@@ -508,7 +548,10 @@ const flatRemovedImages = removedSectionImages;
   };
 
   const resendNewsletter = async () => {
-    if (article.is_deal_draft) { notifyFailure('Deal Finder nacrt još nije odobren za objavu.'); return; }
+    if (article.is_deal_draft) {
+      notifyFailure("Deal Finder nacrt još nije odobren za objavu.");
+      return;
+    }
     const result = await Swal.fire({
       title: "Jeste li sigurni?",
       text: "Poslat ćete newsletter svim pretplatnicima.",
@@ -531,10 +574,15 @@ const flatRemovedImages = removedSectionImages;
           mainArticleImage: article.main_image_url,
           article_type_id: article.articleTypeId,
         };
-        const newsletterResult = await sendNewsletterToSubscribers(subscribers, articleDataMapped);
-        notifySuccess(newsletterResult.result?.queued
-          ? "Newsletter je dodan u red slanja. Napredak je dostupan u pregledu newslettera."
-          : "Newsletter uspješno poslan pretplatnicima!");
+        const newsletterResult = await sendNewsletterToSubscribers(
+          subscribers,
+          articleDataMapped,
+        );
+        notifySuccess(
+          newsletterResult.result?.queued
+            ? "Newsletter je dodan u red slanja. Napredak je dostupan u pregledu newslettera."
+            : "Newsletter uspješno poslan pretplatnicima!",
+        );
       } catch (error) {
         console.error("Error sending newsletter:", error);
         notifyFailure("Došlo je do pogreške prilikom slanja newslettera.");
@@ -551,24 +599,20 @@ const flatRemovedImages = removedSectionImages;
   };
 
   const handleAddSection = (arrayHelpers) => {
-    addArticleSection(
-      arrayHelpers,
-      setSectionImages,
-      {
-        ...createEmptyArticleSection({
-          includeId: true,
-          includeSectionId: true,
-          includeOrder: true,
-        }),
-        form_key: crypto.randomUUID(),
-      }
-    );
+    addArticleSection(arrayHelpers, setSectionImages, {
+      ...createEmptyArticleSection({
+        includeId: true,
+        includeSectionId: true,
+        includeOrder: true,
+      }),
+      form_key: crypto.randomUUID(),
+    });
   };
 
   const handleDeleteImage = (
     type: string,
     itemIndex?: number,
-    sectionIndex?: number
+    sectionIndex?: number,
   ) => {
     deleteArticleFormImage({
       type,
@@ -624,7 +668,7 @@ const flatRemovedImages = removedSectionImages;
         if (articleData.countryId) {
           isSetAsMainCountryPost = await getFavoriteArticleByCountry(
             articleData.countryId,
-            true
+            true,
           );
         }
 
@@ -637,8 +681,8 @@ const flatRemovedImages = removedSectionImages;
           mergeArticleAffiliateLinks(
             partners,
             articleData.affiliate_links,
-            false
-          )
+            false,
+          ),
         );
         setMainArticleImage(articleData.main_image_url);
         setIsMainCountryPostChecked(isSetAsMainCountryPost?.id == id);
@@ -646,17 +690,23 @@ const flatRemovedImages = removedSectionImages;
         const isSetAsMainPlacePost =
           Number(
             articleData.place?.featured_article_id ??
-              articleData.place?.featuredArticleId
+              articleData.place?.featuredArticleId,
           ) === Number(id);
         setIsMainPlacePostChecked(isSetAsMainPlacePost);
         setIsMainPlacePost(isSetAsMainPlacePost);
         setSelectedCountryId(articleData.countryId || "");
         setIsFarDestinationChecked(Boolean(articleData.isFarDestination));
         setIsTipsFeaturedChecked(parseBooleanValue(articleData.isTipsFeatured));
-        setIsDomagoPartnerChecked(parseBooleanValue(articleData.domagoPartnerEnabled));
-        setMyTravelMapEnabled(parseBooleanValue(articleData.myTravelMapEnabled));
+        setIsDomagoPartnerChecked(
+          parseBooleanValue(articleData.domagoPartnerEnabled),
+        );
+        setMyTravelMapEnabled(
+          parseBooleanValue(articleData.myTravelMapEnabled),
+        );
         const schedule = articleData.article_schedule;
-        const isScheduledArticle = schedule?.publish_at && new Date(schedule.publish_at).getTime() > Date.now();
+        const isScheduledArticle =
+          schedule?.publish_at &&
+          new Date(schedule.publish_at).getTime() > Date.now();
 
         setIsScheduleChecked(isScheduledArticle);
         setScheduleTimezone(schedule?.publish_timezone || getBrowserTimeZone());
@@ -664,15 +714,15 @@ const flatRemovedImages = removedSectionImages;
           isScheduledArticle && schedule?.publish_at
             ? formatDateTimeLocalInput(
                 schedule.publish_at,
-                schedule.publish_timezone || getBrowserTimeZone()
+                schedule.publish_timezone || getBrowserTimeZone(),
               )
-            : ""
+            : "",
         );
         setNotifySubscribersOnPublish(
-          Boolean(schedule?.notify_subscribers_on_publish)
+          Boolean(schedule?.notify_subscribers_on_publish),
         );
         setSectionImages(
-          articleData.sections.map((section) => section.section_images)
+          articleData.sections.map((section) => section.section_images),
         );
         setOtherArticleImages(articleData.gallery_images);
         setAirportCities(airportsData);
@@ -719,7 +769,20 @@ const flatRemovedImages = removedSectionImages;
     });
   };
 
-  if (!isAdmin && article && (!article.review || article.review.status === "approved")) return <div><h2>{article.title}</h2><p>Članak je odobren. Daljnje izmjene radi administrator.</p><Button onClick={() => router.push("/admin/clanci")}>Natrag na članke</Button></div>;
+  if (
+    !isAdmin &&
+    article &&
+    (!article.review || article.review.status === "approved")
+  )
+    return (
+      <div>
+        <h2>{article.title}</h2>
+        <p>Članak je odobren. Daljnje izmjene radi administrator.</p>
+        <Button onClick={() => router.push("/admin/clanci")}>
+          Natrag na članke
+        </Button>
+      </div>
+    );
 
   return (
     <div>
@@ -757,7 +820,19 @@ const flatRemovedImages = removedSectionImages;
                 sections: article.sections
                   ? article.sections.map((el) => ({
                       form_key: `existing-section-${el.id}`,
-                      read_more_only:isReadMoreSection({section_text:el.text,section_subtitle:el.subtitle,section_url_title:el.link_title,section_url_link:el.link_url,section_icon:el.sectionIconId,show_visa_info:el.show_visa_info,show_best_time_to_visit:el.show_best_time_to_visit,show_country_language:el.show_country_language},el.section_images||[]),
+                      read_more_only: isReadMoreSection(
+                        {
+                          section_text: el.text,
+                          section_subtitle: el.subtitle,
+                          section_url_title: el.link_title,
+                          section_url_link: el.link_url,
+                          section_icon: el.sectionIconId,
+                          show_visa_info: el.show_visa_info,
+                          show_best_time_to_visit: el.show_best_time_to_visit,
+                          show_country_language: el.show_country_language,
+                        },
+                        el.section_images || [],
+                      ),
                       section_id: el.id,
                       section_subtitle: el.subtitle,
                       section_text: el.text,
@@ -790,8 +865,12 @@ const flatRemovedImages = removedSectionImages;
                         type="text"
                         as={Input}
                         label="Naslov članka *"
-                        placeholder={isAdmin ? "Unesi naslov..." : "Unesite naslov - najviše 100 znakova"}
-                      maxLength={100}
+                        placeholder={
+                          isAdmin
+                            ? "Unesi naslov..."
+                            : "Unesite naslov - najviše 100 znakova"
+                        }
+                        maxLength={100}
                       />
                       {!isAdmin && <ArticleAuthorHelp field="title" />}
                       <ErrorMessage
@@ -806,7 +885,11 @@ const flatRemovedImages = removedSectionImages;
                         name="article_subtitle"
                         as={Input}
                         label="Podnaslov članka *"
-                        placeholder={isAdmin ? "Opis članka u par riječi..." : "1 do max 3 pojma - kratki CTA"}
+                        placeholder={
+                          isAdmin
+                            ? "Opis članka u par riječi..."
+                            : "1 do max 3 pojma - kratki CTA"
+                        }
                       />
                       {!isAdmin && <ArticleAuthorHelp field="subtitle" />}
                       <ErrorMessage
@@ -824,8 +907,12 @@ const flatRemovedImages = removedSectionImages;
                         value={values.article_description}
                         rows={4}
                         label="Opis članka *"
-                        placeholder={isAdmin ? "Opis članka u nekoliko rečenica..." : "Kratak uvod i poziv na čitanje - najviše 100 znakova"}
-                      maxLength={100}
+                        placeholder={
+                          isAdmin
+                            ? "Opis članka u nekoliko rečenica..."
+                            : "Kratak uvod i poziv na čitanje - najviše 100 znakova"
+                        }
+                        maxLength={100}
                       />
                       {!isAdmin && <ArticleAuthorHelp field="description" />}
                       <ErrorMessage
@@ -854,17 +941,17 @@ const flatRemovedImages = removedSectionImages;
                               (_section: any, index: number) => {
                                 setFieldValue(
                                   `sections.${index}.show_visa_info`,
-                                  false
+                                  false,
                                 );
                                 setFieldValue(
                                   `sections.${index}.show_best_time_to_visit`,
-                                  false
+                                  false,
                                 );
                                 setFieldValue(
                                   `sections.${index}.show_country_language`,
-                                  false
+                                  false,
                                 );
-                              }
+                              },
                             );
 
                             if (value != ARTICLE_TYPE_AIRPLANE_TICKET_ID) {
@@ -917,17 +1004,17 @@ const flatRemovedImages = removedSectionImages;
                                     (_section: any, index: number) => {
                                       setFieldValue(
                                         `sections.${index}.show_visa_info`,
-                                        false
+                                        false,
                                       );
                                       setFieldValue(
                                         `sections.${index}.show_best_time_to_visit`,
-                                        false
+                                        false,
                                       );
                                       setFieldValue(
                                         `sections.${index}.show_country_language`,
-                                        false
+                                        false,
                                       );
-                                    }
+                                    },
                                   );
 
                                   return;
@@ -961,7 +1048,7 @@ const flatRemovedImages = removedSectionImages;
                                 onChange={(value) => {
                                   setFieldValue(
                                     "article_place",
-                                    value ? value.id : null
+                                    value ? value.id : null,
                                   );
                                 }}
                                 selectedValue={values.article_place}
@@ -985,7 +1072,7 @@ const flatRemovedImages = removedSectionImages;
                                 onChange={(value) => {
                                   setFieldValue(
                                     "article_airport_city_id",
-                                    value ? value.id : null
+                                    value ? value.id : null,
                                   );
                                 }}
                                 selectedValue={values.article_airport_city_id}
@@ -1007,7 +1094,7 @@ const flatRemovedImages = removedSectionImages;
                                   value={isFarDestinationChecked}
                                   setter={() =>
                                     setIsFarDestinationChecked(
-                                      !isFarDestinationChecked
+                                      !isFarDestinationChecked,
                                     )
                                   }
                                 />
@@ -1031,17 +1118,17 @@ const flatRemovedImages = removedSectionImages;
                               (_section: any, index: number) => {
                                 setFieldValue(
                                   `sections.${index}.show_visa_info`,
-                                  false
+                                  false,
                                 );
                                 setFieldValue(
                                   `sections.${index}.show_best_time_to_visit`,
-                                  false
+                                  false,
                                 );
                                 setFieldValue(
                                   `sections.${index}.show_country_language`,
-                                  false
+                                  false,
                                 );
-                              }
+                              },
                             );
                           }}
                         >
@@ -1099,16 +1186,22 @@ const flatRemovedImages = removedSectionImages;
                           <div className="edit-article-sections-container">
                             {sections && sections.length > 0
                               ? sections.map((section, index) => {
-                                  if(isReadMoreSection(section,sectionImages[index]||[]))return null;
+                                  if (
+                                    isReadMoreSection(
+                                      section,
+                                      sectionImages[index] || [],
+                                    )
+                                  )
+                                    return null;
                                   const selectedIcon = getSelectedSectionIcon(
                                     sectionIcons,
-                                    section.section_icon
+                                    section.section_icon,
                                   );
                                   const selectedIconUrl =
                                     getSectionIconUrl(selectedIcon);
                                   const isEntryRequirementsIconSelected =
                                     isEntryRequirementsSectionIcon(
-                                      selectedIcon
+                                      selectedIcon,
                                     );
                                   const isBestTimeToVisitIconSelected =
                                     isBestTimeToVisitSectionIcon(selectedIcon);
@@ -1140,7 +1233,11 @@ const flatRemovedImages = removedSectionImages;
 
                                   return (
                                     <fieldset
-                                      key={section.form_key || section.section_id || `section-${index}`}
+                                      key={
+                                        section.form_key ||
+                                        section.section_id ||
+                                        `section-${index}`
+                                      }
                                       className="edit-article-section"
                                     >
                                       <legend>Odlomak {index + 1}</legend>
@@ -1158,7 +1255,7 @@ const flatRemovedImages = removedSectionImages;
                                                 includeSectionId: true,
                                               }),
                                               form_key: crypto.randomUUID(),
-                                            }
+                                            },
                                           )
                                         }
                                         onMoveUp={() =>
@@ -1166,7 +1263,7 @@ const flatRemovedImages = removedSectionImages;
                                             arrayHelpers,
                                             setSectionImages,
                                             index,
-                                            index - 1
+                                            index - 1,
                                           )
                                         }
                                         onMoveDown={() =>
@@ -1174,7 +1271,7 @@ const flatRemovedImages = removedSectionImages;
                                             arrayHelpers,
                                             setSectionImages,
                                             index,
-                                            index + 1
+                                            index + 1,
                                           )
                                         }
                                       />
@@ -1205,64 +1302,64 @@ const flatRemovedImages = removedSectionImages;
                                             name={`sections.${index}.section_icon`}
                                             options={sectionIcons}
                                             onChange={(
-                                              value: SectionIconsData
+                                              value: SectionIconsData,
                                             ) => {
                                               if (!value) {
                                                 setFieldValue(
                                                   `sections.${index}.section_icon`,
-                                                  null
+                                                  null,
                                                 );
                                                 setFieldValue(
                                                   `sections.${index}.show_visa_info`,
-                                                  false
+                                                  false,
                                                 );
                                                 setFieldValue(
                                                   `sections.${index}.show_best_time_to_visit`,
-                                                  false
+                                                  false,
                                                 );
                                                 setFieldValue(
                                                   `sections.${index}.show_country_language`,
-                                                  false
+                                                  false,
                                                 );
                                                 return;
                                               }
 
                                               const isEntryRequirementsIcon =
                                                 isEntryRequirementsSectionIcon(
-                                                  value
+                                                  value,
                                                 );
                                               const isBestTimeToVisitIcon =
                                                 isBestTimeToVisitSectionIcon(
-                                                  value
+                                                  value,
                                                 );
                                               const isCountryLanguageIcon =
                                                 isCountryLanguageSectionIcon(
-                                                  value
+                                                  value,
                                                 );
 
                                               setFieldValue(
                                                 `sections.${index}.section_icon`,
-                                                value.id
+                                                value.id,
                                               );
 
                                               if (!isEntryRequirementsIcon) {
                                                 setFieldValue(
                                                   `sections.${index}.show_visa_info`,
-                                                  false
+                                                  false,
                                                 );
                                               }
 
                                               if (!isBestTimeToVisitIcon) {
                                                 setFieldValue(
                                                   `sections.${index}.show_best_time_to_visit`,
-                                                  false
+                                                  false,
                                                 );
                                               }
 
                                               if (!isCountryLanguageIcon) {
                                                 setFieldValue(
                                                   `sections.${index}.show_country_language`,
-                                                  false
+                                                  false,
                                                 );
                                               }
                                             }}
@@ -1309,12 +1406,12 @@ const flatRemovedImages = removedSectionImages;
                                                   "Prikaži uvjete ulaska u državu u ovom odlomku"
                                                 }
                                                 value={Boolean(
-                                                  section.show_visa_info
+                                                  section.show_visa_info,
                                                 )}
                                                 setter={() =>
                                                   setFieldValue(
                                                     `sections.${index}.show_visa_info`,
-                                                    !section.show_visa_info
+                                                    !section.show_visa_info,
                                                   )
                                                 }
                                               />
@@ -1349,7 +1446,8 @@ const flatRemovedImages = removedSectionImages;
 
                                             <div>
                                               <strong>
-                                                Posebni blok za najbolje vrijeme za posjet
+                                                Posebni blok za najbolje vrijeme
+                                                za posjet
                                               </strong>
                                               <p>
                                                 Ova ikonica može prikazati
@@ -1372,12 +1470,12 @@ const flatRemovedImages = removedSectionImages;
                                                   "Prikaži najbolje vrijeme za posjet u ovom odlomku"
                                                 }
                                                 value={Boolean(
-                                                  section.show_best_time_to_visit
+                                                  section.show_best_time_to_visit,
                                                 )}
                                                 setter={() =>
                                                   setFieldValue(
                                                     `sections.${index}.show_best_time_to_visit`,
-                                                    !section.show_best_time_to_visit
+                                                    !section.show_best_time_to_visit,
                                                   )
                                                 }
                                               />
@@ -1401,7 +1499,7 @@ const flatRemovedImages = removedSectionImages;
                                         </div>
                                       )}
 
-{isCountryLanguageIconSelected && (
+                                      {isCountryLanguageIconSelected && (
                                         <div className="edit-article-special-feature-panel">
                                           <div className="edit-article-special-feature-header">
                                             {selectedIconUrl && (
@@ -1413,7 +1511,8 @@ const flatRemovedImages = removedSectionImages;
 
                                             <div>
                                               <strong>
-                                                Posebni blok za jezik i korisne fraze
+                                                Posebni blok za jezik i korisne
+                                                fraze
                                               </strong>
                                               <p>
                                                 Ova ikonica može prikazati
@@ -1435,12 +1534,12 @@ const flatRemovedImages = removedSectionImages;
                                                   "Prikaži jezik i korisne fraze u ovom odlomku"
                                                 }
                                                 value={Boolean(
-                                                  section.show_country_language
+                                                  section.show_country_language,
                                                 )}
                                                 setter={() =>
                                                   setFieldValue(
                                                     `sections.${index}.show_country_language`,
-                                                    !section.show_country_language
+                                                    !section.show_country_language,
                                                   )
                                                 }
                                               />
@@ -1497,7 +1596,8 @@ const flatRemovedImages = removedSectionImages;
                                       <div className="edit-article-bottom-container">
                                         <div className="edit-article-images-container">
                                           {sectionImages &&
-                                            (sectionImages[index] || []).map((el, imageIndex) => (
+                                            (sectionImages[index] || []).map(
+                                              (el, imageIndex) => (
                                                 <div
                                                   key={imageIndex}
                                                   className="edit-article-image"
@@ -1505,7 +1605,7 @@ const flatRemovedImages = removedSectionImages;
                                                     handleDeleteImage(
                                                       "section",
                                                       imageIndex,
-                                                      index
+                                                      index,
                                                     );
                                                   }}
                                                 >
@@ -1516,12 +1616,18 @@ const flatRemovedImages = removedSectionImages;
                                                       weight="bold"
                                                     />
                                                   </div>
-                                                  {el.url && <img src={el.url} alt="img-error" />}
+                                                  {el.url && (
+                                                    <img
+                                                      src={el.url}
+                                                      alt="img-error"
+                                                    />
+                                                  )}
                                                 </div>
-                                              )
+                                              ),
                                             )}
 
-                                          {(sectionImages[index] || []).length < 2 && (
+                                          {(sectionImages[index] || []).length <
+                                            2 && (
                                             <div
                                               className="edit-article-item"
                                               onClick={() => {
@@ -1545,7 +1651,7 @@ const flatRemovedImages = removedSectionImages;
                                           onClick={() => {
                                             handleDeleteSection(
                                               arrayHelpers,
-                                              index
+                                              index,
                                             );
                                           }}
                                         >
@@ -1554,7 +1660,10 @@ const flatRemovedImages = removedSectionImages;
                                       </div>
 
                                       <p>
-                                        * Ako uz odlomak dodajete jednu sliku, ona mora biti horizontalne orijentacije. Ako dodajete dvije slike, obje moraju biti vertikalne orijentacije.
+                                        * Ako uz odlomak dodajete jednu sliku,
+                                        ona mora biti horizontalne orijentacije.
+                                        Ako dodajete dvije slike, obje moraju
+                                        biti vertikalne orijentacije.
                                       </p>
                                     </fieldset>
                                   );
@@ -1576,8 +1685,13 @@ const flatRemovedImages = removedSectionImages;
                     />
                   </div>
 
-                  <ArticleDestinationPollEditor articleId={article.id}/>
-                  <ArticleReadMoreSuggestions airportCities={airportCities} sectionImages={sectionImages} setSectionImages={setSectionImages} articleId={article.id}/>
+                  <ArticleDestinationPollEditor articleId={article.id} />
+                  <ArticleReadMoreSuggestions
+                    airportCities={airportCities}
+                    sectionImages={sectionImages}
+                    setSectionImages={setSectionImages}
+                    articleId={article.id}
+                  />
                   <div className="edit-article-gallery-container">
                     <h6>Preostale fotografije na članku:</h6>
 
@@ -1610,10 +1724,12 @@ const flatRemovedImages = removedSectionImages;
                     </div>
                   </div>
 
-                  {isAdmin && <AffiliateLinksEditor
-                    value={affiliateLinks}
-                    onChange={setAffiliateLinks}
-                  />}
+                  {isAdmin && (
+                    <AffiliateLinksEditor
+                      value={affiliateLinks}
+                      onChange={setAffiliateLinks}
+                    />
+                  )}
 
                   <div className="edit-metatags-wrapper">
                     <div className="edit-metatag-outer-container">
@@ -1625,7 +1741,8 @@ const flatRemovedImages = removedSectionImages;
                           return (
                             <div className="edit-metatags-container">
                               <div className="edit-metatag-header">
-                                <h6>Meta oznake</h6><p>SEO meta oznake pišu se odvojene zarezom.</p>
+                                <h6>Meta oznake</h6>
+                                <p>SEO meta oznake pišu se odvojene zarezom.</p>
 
                                 <Button
                                   type="button"
@@ -1654,7 +1771,7 @@ const flatRemovedImages = removedSectionImages;
                                           onClick={() => {
                                             deleteMetatag(
                                               arrayHelpersMetatag,
-                                              index
+                                              index,
                                             );
                                           }}
                                         >
@@ -1678,7 +1795,8 @@ const flatRemovedImages = removedSectionImages;
                   </div>
 
                   <div className="edit-article-toggle-container">
-                    {isAdmin && selectedCountryId &&
+                    {isAdmin &&
+                      selectedCountryId &&
                       values.article_type == ARTICLE_TYPE_DESTINATION_ID && (
                         <div className="edit-article-toggle-item">
                           <ToggleSwitch
@@ -1690,7 +1808,8 @@ const flatRemovedImages = removedSectionImages;
                         </div>
                       )}
 
-                    {isAdmin && values.article_place &&
+                    {isAdmin &&
+                      values.article_place &&
                       values.article_type == ARTICLE_TYPE_DESTINATION_ID && (
                         <div className="add-article-toggle-item">
                           <ToggleSwitch
@@ -1707,7 +1826,7 @@ const flatRemovedImages = removedSectionImages;
                         <ToggleSwitch
                           name={"tips-featured"}
                           description={`Postavi kao istaknuti članak rubrike ${getTipsArticleTypeTitle(
-                            values.article_type
+                            values.article_type,
                           )}`}
                           value={isTipsFeaturedChecked}
                           setter={() =>
@@ -1723,20 +1842,22 @@ const flatRemovedImages = removedSectionImages;
                       </div>
                     )}
 
-                    {isAdmin && <div className="edit-article-toggle-item">
-                      <ToggleSwitch
-                        name={"domago-partner"}
-                        description={"Partner banner"}
-                        value={isDomagoPartnerChecked}
-                        setter={setIsDomagoPartnerChecked}
-                      />
-                      <ToggleSwitch
-                        name="my-travel-map-partner"
-                        description="My Travel Map Partner Integration"
-                        value={myTravelMapEnabled}
-                        setter={setMyTravelMapEnabled}
-                      />
-                    </div>}
+                    {isAdmin && (
+                      <div className="edit-article-toggle-item">
+                        <ToggleSwitch
+                          name={"domago-partner"}
+                          description={"Partner banner"}
+                          value={isDomagoPartnerChecked}
+                          setter={setIsDomagoPartnerChecked}
+                        />
+                        <ToggleSwitch
+                          name="my-travel-map-partner"
+                          description="My Travel Map Partner Integration"
+                          value={myTravelMapEnabled}
+                          setter={setMyTravelMapEnabled}
+                        />
+                      </div>
+                    )}
 
                     <div className="edit-article-toggle-item">
                       <ToggleSwitch
@@ -1748,7 +1869,8 @@ const flatRemovedImages = removedSectionImages;
                     </div>
                   </div>
 
-                  {(!isAdmin || getScheduleStatus(article).className === "scheduled") && (
+                  {(!isAdmin ||
+                    getScheduleStatus(article).className === "scheduled") && (
                     <div className="edit-article-schedule-container">
                       <ToggleSwitch
                         name={"schedule-article"}
@@ -1758,14 +1880,12 @@ const flatRemovedImages = removedSectionImages;
                       />
 
                       <div className="edit-article-schedule-status">
-                        <span>
-                          Status: {getScheduleStatus(article).label}
-                        </span>
+                        <span>Status: {getScheduleStatus(article).label}</span>
                         <span>
                           Zagreb:{" "}
                           {formatDateTimeInTimeZone(
                             article.article_schedule?.publish_at,
-                            ZAGREB_TIME_ZONE
+                            ZAGREB_TIME_ZONE,
                           )}
                         </span>
                       </div>
@@ -1773,7 +1893,11 @@ const flatRemovedImages = removedSectionImages;
                       {isScheduleChecked && (
                         <div className="edit-article-schedule-panel">
                           <div className="edit-article-schedule-grid">
-                            <ArticleSchedulePicker value={scheduleDateTime} timeZone={scheduleTimezone} onChange={setScheduleDateTime} />
+                            <ArticleSchedulePicker
+                              value={scheduleDateTime}
+                              timeZone={scheduleTimezone}
+                              onChange={setScheduleDateTime}
+                            />
 
                             <label>
                               Vremenska zona
@@ -1784,7 +1908,7 @@ const flatRemovedImages = removedSectionImages;
                                 }
                               >
                                 {getArticleScheduleTimeZoneOptions(
-                                  scheduleTimezone
+                                  scheduleTimezone,
                                 ).map((timeZone) => (
                                   <option
                                     key={timeZone.value}
@@ -1806,7 +1930,7 @@ const flatRemovedImages = removedSectionImages;
                               value={notifySubscribersOnPublish}
                               setter={() =>
                                 setNotifySubscribersOnPublish(
-                                  !notifySubscribersOnPublish
+                                  !notifySubscribersOnPublish,
                                 )
                               }
                             />
@@ -1819,9 +1943,9 @@ const flatRemovedImages = removedSectionImages;
                                 {formatDateTimeInTimeZone(
                                   zonedDateTimeLocalToUtcIso(
                                     scheduleDateTime,
-                                    scheduleTimezone
+                                    scheduleTimezone,
                                   ),
-                                  scheduleTimezone
+                                  scheduleTimezone,
                                 )}
                               </span>
                               <span>
@@ -1829,9 +1953,9 @@ const flatRemovedImages = removedSectionImages;
                                 {formatDateTimeInTimeZone(
                                   zonedDateTimeLocalToUtcIso(
                                     scheduleDateTime,
-                                    scheduleTimezone
+                                    scheduleTimezone,
                                   ),
-                                  ZAGREB_TIME_ZONE
+                                  ZAGREB_TIME_ZONE,
                                 )}
                               </span>
                             </div>
@@ -1842,30 +1966,52 @@ const flatRemovedImages = removedSectionImages;
                   )}
 
                   <ArticleReviewPanel article={article} onSave={handleSave} />
-                  {!isAdmin && !isScheduleChecked && <ToggleSwitch
-                    name="notify-subscribers-after-review"
-                    description="Obavijesti pretplatnike nakon odobrenja i objave članka"
-                    value={notifySubscribersOnPublish}
-                    setter={() => setNotifySubscribersOnPublish(!notifySubscribersOnPublish)}
-                  />}
+                  {!isAdmin && !isScheduleChecked && (
+                    <ToggleSwitch
+                      name="notify-subscribers-after-review"
+                      description="Obavijesti pretplatnike nakon odobrenja i objave članka"
+                      value={notifySubscribersOnPublish}
+                      setter={() =>
+                        setNotifySubscribersOnPublish(
+                          !notifySubscribersOnPublish,
+                        )
+                      }
+                    />
+                  )}
                   <div className="edit-article-buttons">
                     <Button type="submit" adminPrimary>
-                      {!isAdmin ? (isScheduleChecked ? "Zakaži članak i pošalji na pregled" : "Pošalji na pregled") : article.is_deal_draft ? "spremi nacrt" : "Spremi izmjene"}
+                      {!isAdmin
+                        ? isScheduleChecked
+                          ? "Zakaži članak i pošalji na pregled"
+                          : "Pošalji na pregled"
+                        : article.is_deal_draft
+                          ? "spremi nacrt"
+                          : "Spremi izmjene"}
                     </Button>
 
                     <Button type="button" white onClick={handleCancel}>
                       Odustani
                     </Button>
 
-                    {isAdmin && getScheduleStatus(article).className === 'published' &&
-                      <Link className="button button-fit button-admin-primary" href={`/admin/clanci/newsletter/${article.id}`}>Pregled newslettera</Link>}
-                    {isAdmin && getScheduleStatus(article).className === "published" && <Button
-                      type="button"
-                      adminPrimary
-                      onClick={resendNewsletter}
-                    >
-                      Ponovno pošalji newsletter pretplatnicima
-                    </Button>}
+                    {isAdmin &&
+                      getScheduleStatus(article).className === "published" && (
+                        <Link
+                          className="button button-fit button-admin-primary"
+                          href={`/admin/clanci/newsletter/${article.id}`}
+                        >
+                          Pregled newslettera
+                        </Link>
+                      )}
+                    {isAdmin &&
+                      getScheduleStatus(article).className === "published" && (
+                        <Button
+                          type="button"
+                          adminPrimary
+                          onClick={resendNewsletter}
+                        >
+                          Ponovno pošalji newsletter pretplatnicima
+                        </Button>
+                      )}
                   </div>
                 </Form>
               )}

@@ -6,7 +6,10 @@ import {
   normalizeEmail,
   suggestEmailCorrection,
 } from "@/utils/email";
-import { addSubscriber, type NewsletterSignupSource } from "@/utils/subscribers";
+import {
+  addSubscriber,
+  type NewsletterSignupSource,
+} from "@/utils/subscribers";
 
 type HandleSubscriptionClickParams = {
   email: string;

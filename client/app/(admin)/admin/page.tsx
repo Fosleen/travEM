@@ -1,4 +1,4 @@
-import {redirect} from 'next/navigation';
+import { redirect } from "next/navigation";
 export default function Home() {
-  redirect('/admin/deal-finder');
+  redirect("/admin/deal-finder");
 }

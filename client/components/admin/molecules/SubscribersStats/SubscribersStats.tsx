@@ -25,32 +25,55 @@ type SubscriberStatsData = {
   signupSources30days?: Record<SignupSource, number>;
 };
 
-export function NewSubscribersSummary({ data }: { data: SubscriberStatsData | null | undefined }) {
+export function NewSubscribersSummary({
+  data,
+}: {
+  data: SubscriberStatsData | null | undefined;
+}) {
   return (
     <div className="new-subscribers-container">
-      <SubscribersStatItem data={data?.subscribers30days} text="Novih pretplatnika u posljednjih 30 dana:" />
-      <SubscribersStatItem data={data?.subscribers7days} text="Novih pretplatnika u posljednjih 7 dana:" />
-      <SubscribersStatItem data={data?.subscribers3days} text="Novih pretplatnika u posljednja 3 dana:" />
-      <SubscribersStatItem data={data?.subscribers24hours} text="Novih pretplatnika u posljednja 24 sata:" />
+      <SubscribersStatItem
+        data={data?.subscribers30days}
+        text="Novih pretplatnika u posljednjih 30 dana:"
+      />
+      <SubscribersStatItem
+        data={data?.subscribers7days}
+        text="Novih pretplatnika u posljednjih 7 dana:"
+      />
+      <SubscribersStatItem
+        data={data?.subscribers3days}
+        text="Novih pretplatnika u posljednja 3 dana:"
+      />
+      <SubscribersStatItem
+        data={data?.subscribers24hours}
+        text="Novih pretplatnika u posljednja 24 sata:"
+      />
     </div>
   );
 }
 
-const SubscribersStats = ({ data }: { data: SubscriberStatsData | null | undefined }) => {
+const SubscribersStats = ({
+  data,
+}: {
+  data: SubscriberStatsData | null | undefined;
+}) => {
   if (data === undefined) return <p>Učitavanje statistike prijava…</p>;
   if (data === null) return <p>Statistika prijava trenutačno nije dostupna.</p>;
 
   const counts = data.signupSources30days;
   const total = data.subscribers30days;
   let cumulativeCount = 0;
-  const slices = counts && total > 0 ? sources
-    .filter(({ key }) => counts[key] > 0)
-    .map(({ key, color }) => {
-      const start = cumulativeCount / total;
-      cumulativeCount += counts[key];
-      const end = cumulativeCount / total;
-      return `${color} ${start}turn ${end}turn`;
-    }) : [];
+  const slices =
+    counts && total > 0
+      ? sources
+          .filter(({ key }) => counts[key] > 0)
+          .map(({ key, color }) => {
+            const start = cumulativeCount / total;
+            cumulativeCount += counts[key];
+            const end = cumulativeCount / total;
+            return `${color} ${start}turn ${end}turn`;
+          })
+      : [];
 
   return (
     counts && (
@@ -62,30 +85,36 @@ const SubscribersStats = ({ data }: { data: SubscriberStatsData | null | undefin
           <div className="subscriber-sources-layout">
             <div
               className="subscriber-sources-pie"
-              style={{ backgroundImage: `conic-gradient(${slices.join(", ")})` }}
+              style={{
+                backgroundImage: `conic-gradient(${slices.join(", ")})`,
+              }}
               aria-hidden="true"
             />
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Izvor</th>
-                <th scope="col">Prijave</th>
-                <th scope="col">Udio</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sources.map(({ key, label, color }) => (
-                <tr key={key}>
-                  <th scope="row">
-                    <span className="subscriber-sources-color" style={{ backgroundColor: color }} aria-hidden="true" />
-                    {label}
-                  </th>
-                  <td>{counts[key]}</td>
-                  <td>{formatPercent.format(counts[key] / total)}</td>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Izvor</th>
+                  <th scope="col">Prijave</th>
+                  <th scope="col">Udio</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {sources.map(({ key, label, color }) => (
+                  <tr key={key}>
+                    <th scope="row">
+                      <span
+                        className="subscriber-sources-color"
+                        style={{ backgroundColor: color }}
+                        aria-hidden="true"
+                      />
+                      {label}
+                    </th>
+                    <td>{counts[key]}</td>
+                    <td>{formatPercent.format(counts[key] / total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>

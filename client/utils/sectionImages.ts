@@ -5,7 +5,7 @@ export async function addSectionImage(
   url: string,
   section_id: number,
   height?: number,
-  width?: number
+  width?: number,
 ) {
   const token = localStorage.getItem("jwt");
 

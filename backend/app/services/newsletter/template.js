@@ -1,27 +1,39 @@
-import jwt from 'jsonwebtoken';
-import { renderNewsletterHtml } from './newsletterHtml.js';
+import jwt from "jsonwebtoken";
+import { renderNewsletterHtml } from "./newsletterHtml.js";
 
 const articleBadges = {
-  1: { icon: '🌍', text: ' DESTINACIJA' },
-  2: { icon: '✈️', text: ' AVIOKARTE' },
-  3: { icon: '🎒', text: ' PAKIRANJE' },
-  4: { icon: '✈️', text: ' LET AVIONOM' },
-  5: { icon: '📋', text: ' NOVOSTI I ORGANIZACIJA PUTA' },
-  6: { icon: '📱', text: ' APLIKACIJE' },
-  7: { icon: '🏨', text: ' SMJEŠTAJ' },
-  8: { icon: '💳', text: ' REVOLUT' },
+  1: { icon: "🌍", text: " DESTINACIJA" },
+  2: { icon: "✈️", text: " AVIOKARTE" },
+  3: { icon: "🎒", text: " PAKIRANJE" },
+  4: { icon: "✈️", text: " LET AVIONOM" },
+  5: { icon: "📋", text: " NOVOSTI I ORGANIZACIJA PUTA" },
+  6: { icon: "📱", text: " APLIKACIJE" },
+  7: { icon: "🏨", text: " SMJEŠTAJ" },
+  8: { icon: "💳", text: " REVOLUT" },
 };
-const defaultBadge = { icon: '✈️', text: 'PUTOVANJE' };
-const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => htmlEntities[char]);
+const defaultBadge = { icon: "✈️", text: "PUTOVANJE" };
+const htmlEntities = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+const escape = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => htmlEntities[char]);
 const imageUrl = (value) => {
-  try { const url = new URL(value); return url.protocol === 'https:' ? escape(url.href) : ''; }
-  catch { return ''; }
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? escape(url.href) : "";
+  } catch {
+    return "";
+  }
 };
 
 export function newsletterUnsubscribeUrl(email, secret) {
-  if (!secret) throw new Error('JWT_SECRET is required for newsletter unsubscribe links');
-  const token = jwt.sign({ email }, secret, { expiresIn: '30d' });
+  if (!secret)
+    throw new Error("JWT_SECRET is required for newsletter unsubscribe links");
+  const token = jwt.sign({ email }, secret, { expiresIn: "30d" });
   return `https://www.putujemstravem.com/otkazi-pretplatu?userToken=${encodeURIComponent(token)}`;
 }
 
@@ -39,6 +51,6 @@ export function newsletterTemplate(article, email, secret) {
   };
   return {
     html: renderNewsletterHtml(content, badge, unsubscribeUrl),
-    text: `${article.article_title}\n\n${article.article_description || ''}\n\nPročitaj članak: ${url}\n\nOva adresa nije namijenjena odgovorima.\nOdjava: ${unsubscribeUrl}`,
+    text: `${article.article_title}\n\n${article.article_description || ""}\n\nPročitaj članak: ${url}\n\nOva adresa nije namijenjena odgovorima.\nOdjava: ${unsubscribeUrl}`,
   };
 }

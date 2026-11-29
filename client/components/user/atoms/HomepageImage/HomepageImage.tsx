@@ -3,7 +3,10 @@ import "./HomepageImage.scss";
 import { FC, useEffect, useState } from "react";
 import { defaultHeroCrop, type HeroImageCrop } from "@/utils/heroImageCrop";
 
-const HomepageImage: FC<{ url: string; crop?: HeroImageCrop | null }> = ({ url, crop }) => {
+const HomepageImage: FC<{ url: string; crop?: HeroImageCrop | null }> = ({
+  url,
+  crop,
+}) => {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -24,7 +27,8 @@ const HomepageImage: FC<{ url: string; crop?: HeroImageCrop | null }> = ({ url, 
     return null;
   }
 
-  const { x, y, zoom } = crop?.[isMobile ? "mobile" : "desktop"] ?? defaultHeroCrop;
+  const { x, y, zoom } =
+    crop?.[isMobile ? "mobile" : "desktop"] ?? defaultHeroCrop;
   const position = `${x}% ${y}%`;
 
   return (
@@ -33,7 +37,11 @@ const HomepageImage: FC<{ url: string; crop?: HeroImageCrop | null }> = ({ url, 
         <img
           src={url}
           alt="homepage-hero-image"
-          style={{ objectPosition: position, transformOrigin: position, scale: zoom }}
+          style={{
+            objectPosition: position,
+            transformOrigin: position,
+            scale: zoom,
+          }}
         />
         {!!crop?.topShade && (
           <div

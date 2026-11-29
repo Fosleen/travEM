@@ -605,15 +605,16 @@ class ArticleService {
         );
       }
 
-      await setDomagoPartnerState(article.id, domago_partner_enabled, transaction);
+      if (parseBooleanValue(domago_partner_enabled)) {
+        await setDomagoPartnerState(article.id, domago_partner_enabled, transaction);
+      }
       if (reviewRequired) await db.models.ArticleReview.create({ article_id: article.id, status: "pending" }, { transaction });
       await transaction.commit();
 
       return article;
     } catch (error) {
       await transaction.rollback();
-      console.log(error);
-      return [];
+      throw error;
     }
   }
 

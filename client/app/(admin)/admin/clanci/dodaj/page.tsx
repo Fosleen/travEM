@@ -327,10 +327,11 @@ const AddArticlePage = () => {
               ? `/admin/clanci/newsletter/${articleResponse.id}`
               : "/admin/clanci");
           } catch (error) {
-            console.error("Error publishing article:", error);
             Swal.fire({
               title: "Greška",
-              text: "Došlo je do greške prilikom objave članka",
+              text: error instanceof Error
+                ? error.message
+                : "Došlo je do greške prilikom objave članka",
               icon: "error",
               confirmButtonColor: "#2BAC82",
             });

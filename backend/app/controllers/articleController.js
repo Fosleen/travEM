@@ -181,32 +181,33 @@ class ArticleController {
         Number(req.user.is_admin) !== 1
       );
 
-      if (response.length == 0) {
-        res.status(400).json({ error: "Error inserting article" });
-      } else {
-        console.log(response.toJSON());
-
-        let response2;
-        if (req.body.video) {
-          response2 = await videoService.addVideo(
-            req.body.video,
-            response.toJSON().id,
-            null,
-            null
-          );
-        } else {
-          response2 = null;
-        }
-
-        if (response === undefined || response2 === undefined) {
-          res.status(500).json({ error: "Internal server error" });
-        } else {
-          await clearCacheByPattern("continent-countries:*");
-          res.status(200).json(response);
+      if (req.body.video) {
+        const video = await videoService.addVideo(req.body.video, response.id, null, null);
+        if (video === undefined) {
+          return res.status(500).json({ error: "Članak je spremljen, ali video nije spremljen." });
         }
       }
+      await clearCacheByPattern("continent-countries:*");
+      return res.status(200).json(response);
     } catch (error) {
-      return res.status(500).json({ error: "Internal server error" });
+      const databaseError = error.original;
+      const tooLongColumn = databaseError?.code === "ER_DATA_TOO_LONG"
+        ? databaseError.sqlMessage?.match(/for column '([a-zA-Z0-9_]+)'/)?.[1]
+        : undefined;
+      console.error("Article creation failed", {
+        name: error.name,
+        code: databaseError?.code,
+        column: tooLongColumn,
+        table: error.table,
+        fields: error.errors?.map(({ path }) => path),
+      });
+      if (error.name === "SequelizeForeignKeyConstraintError") {
+        return res.status(400).json({ error: "Neki od povezanih podataka više nisu dostupni. Provjerite odabire u obrascu." });
+      }
+      if (error.name === "SequelizeValidationError") {
+        return res.status(400).json({ error: "Provjerite obavezna polja i unesene vrijednosti." });
+      }
+      return res.status(500).json({ error: "Spremanje članka nije uspjelo zbog pogreške na poslužitelju." });
     }
   }
 

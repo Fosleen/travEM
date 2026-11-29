@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 import { getSubscribers, getSubscribersStats } from "@/utils/subscribers";
 import Table from "@/components/admin/organisms/Table";
 import "./Subscribers.scss";
-import SubscribersStats from "@/components/admin/molecules/SubscribersStats";
+import SubscribersStats, { NewSubscribersSummary } from "@/components/admin/molecules/SubscribersStats";
 
 export default function SubscribersPage() {
   const [subscribers, setSubscribers] = useState([]);
-  const [subscribersStats, setSubscribersStats] = useState("...");
+  const [subscribersStats, setSubscribersStats] = useState(undefined);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchText, setSearchText] = useState("");
@@ -17,7 +17,7 @@ export default function SubscribersPage() {
   const fetchSubscribersStats = async () => {
     try {
       const response = await getSubscribersStats();
-      setSubscribersStats(response.data);
+      setSubscribersStats(response.data ?? null);
     } catch (error) {
       console.error("Error while fetching:", error);
       setSubscribersStats(null);
@@ -73,15 +73,22 @@ export default function SubscribersPage() {
 
   return (
     <div className="subs-list-container">
-      <SubscribersStats data={subscribersStats} />
-      <Table
-        data={subscribers}
-        setPageSize={setPageSize}
-        page={page}
-        setPage={setPage}
-        setSearchText={setSearchText}
-        type="subscribers"
-      />
+      <div className="subs-list-content">
+        <div className="subs-list-table">
+          <NewSubscribersSummary data={subscribersStats} />
+          <Table
+            data={subscribers}
+            setPageSize={setPageSize}
+            page={page}
+            setPage={setPage}
+            setSearchText={setSearchText}
+            type="subscribers"
+          />
+        </div>
+        <aside className="subs-list-analytics" aria-label="Statistika prijava">
+          <SubscribersStats data={subscribersStats} />
+        </aside>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { newsletterConfig, assertNewsletterProduction } from './newsletter/config.js';
 import { assertNewsletterQueueWrite } from './newsletterService.js';
 
+const signupSources = new Set(["footer", "popup", "article_banner", "flight_page"]);
+
 class SubscriberService {
   async getSubscribers(page, pageSize, search = "") {
     const limit = pageSize;
@@ -47,13 +49,19 @@ class SubscriberService {
     oneDayAgo.setDate(todaysDate.getDate() - 1);
     try {
       const subscribers30days = await db.models.Subscriber.findAll({
-        attributes: ["created_at"],
+        attributes: ["created_at", "signup_source"],
         where: {
           created_at: { [Op.gte]: thirtyDaysAgo },
         },
       });
+      const signupSources30days = { footer: 0, popup: 0, article_banner: 0, flight_page: 0, unknown: 0 };
+      for (const { signup_source } of subscribers30days) {
+        const source = signupSources.has(signup_source) ? signup_source : "unknown";
+        signupSources30days[source] += 1;
+      }
       return {
         data: {
+          signupSources30days,
           subscribers30days: subscribers30days.length,
           subscribers7days: subscribers30days.filter(
             (el) => new Date(el.created_at) > sevenDaysAgo
@@ -80,10 +88,11 @@ class SubscriberService {
     }
   }
 
-  async addSubscriber(email) {
+  async addSubscriber(email, source) {
     try {
       const subscriber = await db.models.Subscriber.create({
         email: email,
+        signup_source: signupSources.has(source) ? source : null,
       });
       return subscriber;
     } catch (error) {

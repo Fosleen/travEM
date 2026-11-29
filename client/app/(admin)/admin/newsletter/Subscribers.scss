@@ -4,24 +4,47 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 1024px;
+  max-width: 1440px;
+
+  .subs-list-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .subs-list-table {
+    flex: 3 1 460px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .subs-list-analytics {
+    flex: 1 1 320px;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid $limeLight;
+    border-radius: 16px;
+  }
 
   .new-subscribers-container {
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-    width: fit-content;
     border-radius: 16px;
     border: 2px solid $limeLight;
-    display: flex;
-    justify-content: center;
     text-align: center;
-    align-items: center;
     padding: 6px;
 
     .new-subscribers-item {
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      overflow-wrap: anywhere;
       gap: 8px;
       background-color: $limeLight;
       border: 3px solid $limeGreenHover;

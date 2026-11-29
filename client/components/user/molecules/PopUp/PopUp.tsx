@@ -263,6 +263,7 @@ const PopUp = () => {
                   onClick={() =>
                     handleSubscriptionClick({
                       email,
+                      source: "popup",
                       setEmail,
                       setAnimateTrigger,
                       successMessage:

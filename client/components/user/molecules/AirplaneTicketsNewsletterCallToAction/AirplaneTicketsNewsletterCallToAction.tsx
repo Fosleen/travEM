@@ -57,6 +57,7 @@ const AirplaneTicketsNewsletterCallToAction = ({
           onClick={() =>
             handleSubscriptionClick({
               email,
+              source: "flight_page",
               setEmail,
               setAnimateTrigger,
               successMessage:

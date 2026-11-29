@@ -62,6 +62,7 @@ const Newsletter = () => {
                   onClick={() =>
                     handleSubscriptionClick({
                       email,
+                      source: "footer",
                       setEmail,
                       setAnimateTrigger,
                       successMessage:

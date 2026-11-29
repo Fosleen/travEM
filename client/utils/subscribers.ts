@@ -132,7 +132,9 @@ export async function sendNewsletterToSubscribers(
   }
 }
 
-export async function addSubscriber(email: string) {
+export type NewsletterSignupSource = "footer" | "popup" | "article_banner" | "flight_page";
+
+export async function addSubscriber(email: string, source?: NewsletterSignupSource) {
   try {
     const response = await fetch(`${apiUrl}/subscribers`, {
       method: "POST",
@@ -140,7 +142,7 @@ export async function addSubscriber(email: string) {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, source }),
     });
 
     if (!response.ok) {

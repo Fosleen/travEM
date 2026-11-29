@@ -46,7 +46,7 @@ class SubscriberController {
   }
 
   async addSubscriber(req, res) {
-    const response = await service.addSubscriber(req.body.email);
+    const response = await service.addSubscriber(req.body.email, req.body.source);
     if (response.length == 0) {
       res.status(400).json({ error: "Error adding subscriber" });
     } else {

@@ -5,6 +5,7 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 const cors = require("cors");
 const express = require("express");
 const { sendNewsletter, sendCommentReplyNotification } = require("./handler");
+const { createNewsletterDelivery } = require("./newsletterDelivery");
 
 const app = express();
 
@@ -24,13 +25,19 @@ const apiKeyMiddleware = (req, res, next) => {
 };
 
 app.use(cors(corsOptions));
+app.post(
+  "/newsletter-delivery",
+  apiKeyMiddleware,
+  express.json({ limit: "512kb" }),
+  createNewsletterDelivery(),
+);
 app.use(express.json());
 
 app.post("/", apiKeyMiddleware, sendNewsletter);
 app.post(
   "/comment-reply-notification",
   apiKeyMiddleware,
-  sendCommentReplyNotification
+  sendCommentReplyNotification,
 );
 
 if (!process.env.ENV || process.env.ENV === "development") {

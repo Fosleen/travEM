@@ -4,7 +4,10 @@ import {
   assertNewsletterProduction,
 } from "./newsletter/config.js";
 import { createNewsletterQueue } from "./newsletter/queue.js";
-import { createNewsletterSmtp } from "./newsletter/smtp.js";
+import {
+  createNewsletterLambdaSender,
+  newsletterDeliveryUrl,
+} from "./newsletter/lambdaDelivery.js";
 import { notifyNewsletterWork } from "./newsletter/workSignal.js";
 
 let queue;
@@ -27,13 +30,13 @@ export function getNewsletterQueue() {
       sequelize: db.sequelize,
       models: db.models,
       config,
-      send: createNewsletterSmtp(config),
+      send: createNewsletterLambdaSender(config),
     });
     queue = {
       ...durableQueue,
       async enqueue(...args) {
         const campaign = await durableQueue.enqueue(...args);
-        // The transaction has committed before any SMTP work can begin.
+        // The transaction has committed before any delivery work can begin.
         if (["queued", "sending"].includes(campaign.status))
           notifyNewsletterWork();
         return campaign;
@@ -55,11 +58,16 @@ export function assertNewsletterQueueWrite() {
       new Error("Za pokretanje newslettera uključite worker na ovom backendu."),
       { status: 503 },
     );
-  if (!config.password || !config.jwtSecret) {
-    throw Object.assign(
-      new Error("Nedostaje SMTP lozinka ili JWT_SECRET za newsletter."),
-      { status: 503 },
-    );
+  if (!config.jwtSecret) {
+    throw Object.assign(new Error("Nedostaje JWT_SECRET za newsletter."), {
+      status: 503,
+    });
+  }
+  try {
+    newsletterDeliveryUrl(config);
+  } catch (error) {
+    error.status = 503;
+    throw error;
   }
   return getNewsletterQueue();
 }

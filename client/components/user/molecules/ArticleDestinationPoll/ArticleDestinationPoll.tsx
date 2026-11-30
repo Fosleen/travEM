@@ -16,6 +16,22 @@ type Poll = {
   formToken: string;
   options: Option[];
 };
+
+function getBrowserId(articleId: number) {
+  const storageKey = `travem:destination-poll:${articleId}`;
+  const newId = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (stored && /^[a-f0-9]{32}$/.test(stored)) return stored;
+    localStorage.setItem(storageKey, newId);
+  } catch {
+    // The current page can still vote when browser storage is unavailable.
+  }
+  return newId;
+}
+
 export default function ArticleDestinationPoll({
   articleId,
 }: {
@@ -30,10 +46,18 @@ export default function ArticleDestinationPoll({
   const [revealed, setRevealed] = useState(false);
   const received = useRef(0),
     current = useRef(articleId);
+  const browserId = useRef("");
+  const submitting = useRef(false);
   useEffect(() => {
     let cancelled = false;
     current.current = articleId;
-    articlePollApi(`${articleId}/destination-poll`)
+    const id = getBrowserId(articleId);
+    browserId.current = id;
+    submitting.current = false;
+    setPoll(null);
+    setBusy(false);
+    setRevealed(false);
+    articlePollApi(`${articleId}/destination-poll?browserId=${id}`)
       .then((data) => {
         if (!cancelled) {
           received.current = Date.now();
@@ -60,7 +84,9 @@ export default function ArticleDestinationPoll({
     };
   }, [poll?.hasVoted]);
   async function vote(optionKey?: string) {
-    if (!poll || poll.hasVoted || busy) return;
+    if (!poll || poll.hasVoted || submitting.current) return;
+    const id = browserId.current;
+    submitting.current = true;
     setBusy(true);
     setError("");
     try {
@@ -74,6 +100,7 @@ export default function ArticleDestinationPoll({
         `${articleId}/destination-poll/vote`,
         {
           formToken: poll.formToken,
+          browserId: id,
           website,
           ...(optionKey ? { optionKey } : { suggestion: suggestion.trim() }),
         },
@@ -90,7 +117,10 @@ export default function ArticleDestinationPoll({
             : "Glas nije spremljen. Pokušaj ponovno.",
         );
     } finally {
-      if (current.current === articleId) setBusy(false);
+      if (current.current === articleId) {
+        submitting.current = false;
+        setBusy(false);
+      }
     }
   }
   if (!poll) return null;

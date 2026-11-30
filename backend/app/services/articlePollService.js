@@ -211,8 +211,9 @@ export async function dealFinderPollResults() {
     throw error;
   }
 }
-export async function getArticlePoll(value, ip, { manage = false } = {}) {
+export async function getArticlePoll(value, browserId, { manage = false } = {}) {
   const id = idValue(value),
+    hash = manage ? null : pollVoterHash(id, browserId),
     article = manage
       ? await db.models.Article.findByPk(id)
       : await publicArticle(id);
@@ -231,7 +232,7 @@ export async function getArticlePoll(value, ip, { manage = false } = {}) {
       article,
       poll || defaultArticlePoll(article.toJSON()),
       options,
-      manage ? null : pollVoterHash(id, ip),
+      hash,
       undefined,
       manage,
     );
@@ -244,9 +245,9 @@ export async function getArticlePoll(value, ip, { manage = false } = {}) {
     throw e;
   }
 }
-export async function voteArticlePoll(value, body, ip) {
+export async function voteArticlePoll(value, body) {
   const id = idValue(value),
-    hash = pollVoterHash(id, ip);
+    hash = pollVoterHash(id, body?.browserId);
   checkPollSubmission(id, body, hash);
   if (Boolean(body.optionKey) === Boolean(body.suggestion))
     throw pollError("Odaberi jednu opciju ili predloži jednu destinaciju.");

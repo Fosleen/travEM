@@ -4,7 +4,6 @@ import articleService from "../services/articleService.js";
 import * as articlePoll from "../services/articlePollService.js";
 import { pollRateLimit } from "../middleware/pollRateLimit.js";
 import { requirePollOrigin } from "../utils/articlePollSecurity.js";
-import { pollClientIp } from "../utils/pollClientIp.js";
 import commentController from "../controllers/articleCommentController.js";
 import { verifyToken } from "../middleware/jwt_verify.js";
 import {
@@ -41,7 +40,7 @@ router.get(
   pollAction((req) =>
     articlePoll.getArticlePoll(
       req.params.id,
-      pollClientIp(req),
+      req.query.browserId,
     ),
   ),
 );
@@ -50,11 +49,7 @@ router.post(
   requirePollOrigin,
   pollRateLimit,
   pollAction((req) =>
-    articlePoll.voteArticlePoll(
-      req.params.id,
-      req.body,
-      pollClientIp(req),
-    ),
+    articlePoll.voteArticlePoll(req.params.id, req.body),
   ),
 );
 router.get(

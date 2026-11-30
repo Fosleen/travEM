@@ -1,13 +1,19 @@
 import crypto from "node:crypto";
 import { redisAvailable, redisClient } from "./redis.js";
-import { pollClientIp } from "../utils/pollClientIp.js";
+import { pollBrowserId } from "../utils/articlePollSecurity.js";
 const windowMs = 600000,
   max = 6,
   local = new Map();
 export async function pollRateLimit(req, res, next) {
+  let browserId;
+  try {
+    browserId = pollBrowserId(req.body?.browserId);
+  } catch (error) {
+    return res.status(error.status).json({ error: error.message });
+  }
   const key = crypto
       .createHash("sha256")
-      .update(pollClientIp(req) || "unknown")
+      .update(browserId)
       .digest("hex"),
     now = Date.now();
   const reject = () => {

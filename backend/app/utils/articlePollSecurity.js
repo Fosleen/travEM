@@ -25,12 +25,17 @@ export function checkPollSubmission(id, body, voterHash) {
   if (checked.tooFast)
     throw pollError("Pričekaj trenutak prije glasanja.", 429);
 }
-export function pollVoterHash(id, ip) {
-  if (!secret() || !ip)
+export function pollBrowserId(value) {
+  if (typeof value !== "string" || !/^[a-f0-9]{32}$/.test(value))
+    throw pollError("Osvježi članak kako bi se učitala anketa.");
+  return value;
+}
+export function pollVoterHash(id, browserId) {
+  if (!secret())
     throw pollError("Glasanje trenutačno nije dostupno.", 503);
   return crypto
     .createHmac("sha256", secret())
-    .update(`destination-poll-voter:${id}:${ip}`)
+    .update(`destination-poll-browser:${id}:${pollBrowserId(browserId)}`)
     .digest("hex");
 }
 export function pollLabel(value) {

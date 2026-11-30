@@ -1,12 +1,13 @@
 import crypto from "node:crypto";
 import { redisAvailable, redisClient } from "./redis.js";
+import { pollClientIp } from "../utils/pollClientIp.js";
 const windowMs = 600000,
   max = 6,
   local = new Map();
 export async function pollRateLimit(req, res, next) {
   const key = crypto
       .createHash("sha256")
-      .update(req.ip || req.socket?.remoteAddress || "unknown")
+      .update(pollClientIp(req) || "unknown")
       .digest("hex"),
     now = Date.now();
   const reject = () => {

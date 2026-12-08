@@ -18,9 +18,10 @@ export function dashboardAccess(req, res, next) {
       path === "/honeymoon/inquiries");
   const publicUnlike =
     req.method === "DELETE" && /^\/comments\/\d+\/like\/?$/.test(path);
+  // Express matches routes case-insensitively; the other rules stay strict so odd casing falls through to admin only.
   const privateRead =
-    /\/(admin|pending)(\/|$)/.test(path) ||
-    /^\/subscribers(?:\/?$|\/(?:no-pagination|new-subscribers-previous-period))/.test(
+    /\/(admin|pending)(\/|$)/i.test(path) ||
+    /^\/subscribers(?:\/?$|\/(?:no-pagination|new-subscribers-previous-period))/i.test(
       path,
     );
   if (publicWrite || publicUnlike || (read && !privateRead)) return next();

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import TipsMenuItem from "@/components/user/molecules/TipsMenuItem/TipsMenuItem";
 import "@/components/user/pages/contentHubs/ContentHubs.scss";
 import { getArticleTypes } from "@/utils/articleTypes";
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TipsPage() {
+  await connection(); // render per request so the image build needs no API
   const response = await getArticleTypes();
   const articleTypes = Array.isArray(response)
     ? response

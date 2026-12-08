@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { apiUrl } from "@/utils/api";
 import { toUrlSlug } from "@/utils/url";
 import { SITE_URL } from "@/utils/site";
@@ -37,6 +38,7 @@ const toDate = (value: unknown, fallback: Date) =>
   value ? new Date(value as string) : fallback;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection(); // otherwise an empty sitemap gets baked into the image
   const now = new Date();
 
   const [articles, continents, countries, places, articleTypes, airportCities] =

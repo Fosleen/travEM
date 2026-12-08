@@ -6,6 +6,7 @@ import { runtimeConfig } from "./app/config/runtime.js";
 import db from "./app/models/index.js";
 import { healthRoutes } from "./app/routes/healthRoute.js";
 import { shutdown } from "./app/utils/shutdown.js";
+import { forwardAsyncErrors } from "./app/utils/forwardAsyncErrors.js";
 import router from "./app/routes/index.js";
 import passport from "passport";
 import session from "express-session";
@@ -65,7 +66,7 @@ app.use(passport.session());
 
 app.set("view engine", "ejs");
 
-app.use("/api/v1", router);
+app.use("/api/v1", forwardAsyncErrors(router));
 app.use("/api/v1/secure", authenticateJwt, router); //middleware checking for jwt validity
 
 // Start the server

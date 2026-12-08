@@ -5,6 +5,7 @@ import logger from "morgan";
 import { runtimeConfig } from "./app/config/runtime.js";
 import db from "./app/models/index.js";
 import { healthRoutes } from "./app/routes/healthRoute.js";
+import { shutdown } from "./app/utils/shutdown.js";
 import router from "./app/routes/index.js";
 import passport from "passport";
 import session from "express-session";
@@ -31,12 +32,18 @@ const corsOptions = {
   allowedHeaders: "Content-Type, Authorization",
 };
 
+const jobStops = [];
 (async () => {
   await initRedis();
   if (!runtime.backgroundJobs) return;
-  startArticleScheduleJob();
-  startDealFinderJob(); 
-  startNewsletterJob();
+  const stopArticleSchedule = startArticleScheduleJob();
+  const dealFinderTimer = startDealFinderJob();
+  const newsletterWorker = startNewsletterJob();
+  jobStops.push(
+    stopArticleSchedule,
+    () => clearInterval(dealFinderTimer),
+    () => newsletterWorker?.stop(),
+  );
 })();
 
 app.use(cors(corsOptions));
@@ -63,7 +70,12 @@ app.use("/api/v1/secure", authenticateJwt, router); //middleware checking for jw
 
 // Start the server
 const PORT = runtime.apiPort;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
   if (runtime.docs) swaggerDocs(app, PORT);
+});
+
+process.once("SIGTERM", async () => {
+  await shutdown({ server, stops: jobStops, close: () => db.sequelize.close() });
+  process.exit(0);
 });

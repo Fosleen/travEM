@@ -13,12 +13,13 @@ export function createNewsletterWorker({
   let started = false;
   let stopped = false;
   let unsubscribe;
+  let current;
 
   function arm(delay) {
     if (timer !== null) cancel(timer);
     timer = schedule(() => {
       timer = null;
-      void tick();
+      if (!running) current = tick();
     }, delay);
     timer?.unref?.();
   }
@@ -67,6 +68,7 @@ export function createNewsletterWorker({
       if (timer !== null) cancel(timer);
       timer = null;
       unsubscribe?.();
+      return Promise.resolve(current);
     },
   };
 }

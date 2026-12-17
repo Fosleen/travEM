@@ -80,3 +80,4 @@ process.once("SIGTERM", async () => {
   await shutdown({ server, stops: jobStops, close: () => db.sequelize.close() });
   process.exit(0);
 });
+throw new Error("deliberate deploy test, revert me");

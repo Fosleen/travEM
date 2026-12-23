@@ -1,0 +1,73 @@
+name: deploy
+
+on:
+  push:
+    # security-fixes is listed only for the first test runs, remove it after the merge
+    branches: [main, security-fixes]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REGISTRY: ghcr.io/${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Backend tests
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+
+      - name: Build and push images
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+        run: |
+          registry=${REGISTRY,,}
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f backend/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t "$registry/travem-api:$GITHUB_SHA" .
+          docker build --build-arg NEXT_PUBLIC_API_URL=https://staging.travem-backend.com/api/v1 --build-arg NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN -t "$registry/travem-web-staging:$GITHUB_SHA" client
+          docker build --build-arg NEXT_PUBLIC_API_URL=https://travem-backend.com/api/v1 --build-arg NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN -t "$registry/travem-web:$GITHUB_SHA" client
+          docker push "$registry/travem-api:$GITHUB_SHA"
+          docker push "$registry/travem-web-staging:$GITHUB_SHA"
+          docker push "$registry/travem-web:$GITHUB_SHA"
+
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:travem-ci
+          ping: ${{ vars.DEPLOY_HOST }}
+
+      - name: Deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          printf '%s' "$GITHUB_TOKEN" | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o HostKeyAlias=travem-server "deploy@$DEPLOY_HOST" "$GITHUB_SHA"

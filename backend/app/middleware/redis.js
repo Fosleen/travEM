@@ -1,11 +1,12 @@
 import Redis from "redis";
+import { runtimeConfig } from "../config/runtime.js";
 
 const DEFAULT_EXPIRATION = 3600 * 6; // 6 hours
 const CACHE_OPERATION_TIMEOUT = 5000;
 export let redisAvailable = false;
 
 export const redisClient = Redis.createClient({
-  url: "redis://localhost:6379",
+  url: runtimeConfig().redisUrl,
   socket: {
     reconnectStrategy: (retries) => {
       if (retries > 10) {

@@ -77,6 +77,11 @@ const processSchedule = async (schedule) => {
       // Keep the unstarted marker so the scheduler can retry an enqueue failure.
       await schedule.update({ newsletter_send_error: error.message });
     }
+  } else if (shouldSendNewsletter && schedule.newsletter_send_started_at) {
+    // Some recipients may already have it, so an interrupted legacy send is never replayed.
+    await schedule.update({
+      newsletter_send_error: "Slanje je prekinuto. Provjerite prije ponavljanja.",
+    });
   } else if (shouldSendNewsletter) {
     await schedule.update({
       newsletter_send_started_at: new Date(),
@@ -110,7 +115,7 @@ const processSchedule = async (schedule) => {
   });
 };
 
-export const processDueArticleSchedules = async () => {
+export const processDueArticleSchedules = async (stopping = () => false) => {
   if (!isArticlePublicationTime()) return;
   const dueSchedules = await db.models.ArticleSchedule.findAll({
     where: {
@@ -137,6 +142,7 @@ export const processDueArticleSchedules = async () => {
   });
 
   for (const schedule of dueSchedules) {
+    if (stopping()) break;
     await processSchedule(schedule);
   }
 };
@@ -147,20 +153,32 @@ export const startArticleScheduleJob = () => {
     process.env.ARTICLE_SCHEDULE_JOB_INTERVAL_MS || DEFAULT_INTERVAL_MS,
   );
 
+  let timer;
+  let current;
+  let stopped = false;
   const tick = async () => {
     try {
-      await processDueArticleSchedules();
+      await processDueArticleSchedules(() => stopped);
     } catch (error) {
       console.error("Article schedule job failed:", error);
     } finally {
+      if (stopped) return;
       let next = new Date(Date.now() + intervalMs);
       // Advance using real instants so DST changes follow Europe/Zagreb.
       while (!isArticlePublicationTime(next)) {
         next = new Date(next.getTime() + 60 * 1000);
         next.setUTCSeconds(0, 0);
       }
-      setTimeout(tick, next.getTime() - Date.now());
+      timer = setTimeout(run, next.getTime() - Date.now());
     }
   };
-  void tick();
+  const run = () => {
+    current = tick();
+  };
+  run();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    return Promise.resolve(current);
+  };
 };

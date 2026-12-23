@@ -1,15 +1,18 @@
 import { Router } from "express";
 import controller from "../controllers/subscriberController.js";
+import { verifyToken } from "../middleware/jwt_verify.js";
+import { requireAdmin } from "../middleware/articleAccess.js";
 
 const router = new Router();
+const admin = [verifyToken, requireAdmin];
 
-router.get("/", controller.getSubscribers);
+router.get("/", admin, controller.getSubscribers);
 router.post("/", controller.addSubscriber);
-router.get("/no-pagination", controller.getSubscribersNoPagination);
+router.get("/no-pagination", admin, controller.getSubscribersNoPagination);
 router.get("/unsubscribe", controller.unsubscribeUser);
 
-router.delete("/:id", controller.deleteSubscriber);
-router.post("/send-newsletter", controller.sendNewsletter);
+router.delete("/:id", admin, controller.deleteSubscriber);
+router.post("/send-newsletter", admin, controller.sendNewsletter);
 
 // GET /api/v1/subscribers/new-subscribers-previous-period
 
@@ -43,6 +46,7 @@ router.post("/send-newsletter", controller.sendNewsletter);
  */
 router.get(
   "/new-subscribers-previous-period",
+  admin,
   controller.getNewSubscribersInPreviousPeriod
 );
 

@@ -1,0 +1,10 @@
+*
+!backend/package.json
+!backend/package-lock.json
+!backend/server.js
+!backend/database_management.js
+!backend/app
+!backend/migrations
+!client/utils/*.mjs
+**/.env*
+**/node_modules

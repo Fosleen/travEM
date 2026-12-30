@@ -49,8 +49,10 @@ class PlacesController {
     const { id } = req.params;
     const response = await service.getPlaceById(id);
 
-    if (!response || response.length == 0) {
+    if (!response) {
       res.status(404).json({ error: `No place found by id ${id}` });
+    } else if (typeof response === "string") {
+      res.status(500).json({ error: response });
     } else {
       res.status(200).json(response);
     }

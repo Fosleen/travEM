@@ -226,6 +226,8 @@ router.get("/:name", controller.getPlaceByName);
  */
 router.get("/search/:name", controller.getPlaceByName);
 
+router.get("/id/:id", controller.getPlaceById);
+
 // POST /api/v1/places/
 
 /**

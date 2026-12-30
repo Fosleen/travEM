@@ -2,8 +2,7 @@ name: deploy
 
 on:
   push:
-    # security-fixes is listed only for the first test runs, remove it after the merge
-    branches: [main, security-fixes]
+    branches: [main]
 
 concurrency:
   group: deploy

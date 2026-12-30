@@ -16,7 +16,12 @@ import AdvancedDropdown from "@/components/admin/atoms/AdvancedDropdown";
 import Input from "@/components/atoms/Input";
 import Modal from "@/components/atoms/Modal";
 import Swal from "sweetalert2";
-import { deletePlaceById, getPlacesByName, updatePlace } from "@/utils/places";
+import {
+  deletePlaceById,
+  getPlaceById,
+  getPlacesByName,
+  updatePlace,
+} from "@/utils/places";
 import { notifySuccess } from "@/components/atoms/Toast/Toast";
 import { Plus, Trash, X } from "@phosphor-icons/react";
 import ToggleSwitch from "@/components/admin/atoms/ToggleSwitch";
@@ -54,7 +59,10 @@ const EditPlace = () => {
   const [isOnMapChecked, setIsOnMapChecked] = useState(false);
 
   const [isSubmitClicked, setIsSubmitClicked] = useState(false);
-  const [place, setPlace] = useState<PlacesData | null>(null);
+  const [loadedPlace, setPlace] = useState<PlacesData | null>(null);
+  const [loadedName, setLoadedName] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const place = loadedName === name ? loadedPlace : null;
 
   const getArticleOptions = () => {
     const placeArticles = place?.articles || [];
@@ -169,29 +177,58 @@ const EditPlace = () => {
     });
   };
 
-  const fetchData = async () => {
-    try {
-      setCountries(await fetchCountryDropdownOptions());
+  useEffect(() => {
+    let active = true;
 
-      if (name) {
-        const _place = await getPlacesByName(name, 1, 1);
-        const selectedPlace = _place.data[0];
+    const fetchData = async () => {
+      try {
+        const countryOptions = await fetchCountryDropdownOptions();
+        let selectedPlace;
+        if (/^\d+$/.test(name)) {
+          selectedPlace = await getPlaceById(Number(name));
+        } else {
+          const result = await getPlacesByName(name, 1, 200);
+          const matches = result?.data?.filter(
+            (item) => item.name.toLowerCase() === name.toLowerCase(),
+          );
+          if (matches?.length === 1 && result.total <= result.data.length) {
+            selectedPlace = matches[0];
+          }
+        }
 
-        setPlace(selectedPlace);
+        if (!active) return;
+
+        setCountries(countryOptions);
+        setLoadedName(name);
+        setPlace(selectedPlace ?? null);
+        if (!selectedPlace) {
+          setLoadError(
+            "Mjesto nije pronađeno. Odaberite ga ponovno s popisa mjesta.",
+          );
+          return;
+        }
+
+        setLoadError("");
         setMainPlaceImage(selectedPlace.main_image_url);
         setIsOnMapChecked(selectedPlace.is_on_homepage_map);
         setIsFeaturedChecked(selectedPlace.is_above_homepage_map);
         setSelectedCountryId(selectedPlace.countryId);
+      } catch (error) {
+        if (!active) return;
+        console.error("Error occurred while fetching data:", error);
+        setPlace(null);
+        setLoadedName(name);
+        setLoadError("Nije moguće učitati mjesto. Pokušajte ponovno.");
       }
-    } catch (error) {
-      console.error("Error occured while fetching data:", error);
-    }
-  };
+    };
 
-  useEffect(() => {
     if (name) {
       fetchData();
     }
+
+    return () => {
+      active = false;
+    };
   }, [name]);
 
   return (
@@ -660,7 +697,16 @@ const EditPlace = () => {
             )}
           </Formik>
         ) : (
-          <p>Loading...</p>
+          loadedName === name && loadError ? (
+            <div role="alert">
+              <p>{loadError}</p>
+              <Button white onClick={() => navigateToPlaces(router)}>
+                Povratak na popis mjesta
+              </Button>
+            </div>
+          ) : (
+            <p>Učitavanje...</p>
+          )
         )}
       </div>
 

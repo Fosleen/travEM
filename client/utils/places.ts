@@ -58,6 +58,17 @@ export async function getPlacesByCountry(id: number) {
   return data;
 }
 
+export async function getPlaceById(id: number): Promise<PlacesData | null> {
+  const response = await fetch(`${apiUrl}/places/id/${id}`, {
+    cache: "no-store",
+  });
+
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Error fetching place");
+
+  return response.json();
+}
+
 export async function getPlacesByName(
   name: string,
   page = 1,

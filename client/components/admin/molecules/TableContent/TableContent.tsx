@@ -105,7 +105,7 @@ const TableContent = ({ data, type }) => {
         cell: (row) => (
           <Button
             edit
-            onClick={() => handleEdit(row.row.original.name.toLowerCase())}
+            onClick={() => handleEdit(row.row.original.id)}
           >
             <PencilSimpleLine size={16} color="#333333" />
           </Button>

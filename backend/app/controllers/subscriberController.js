@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import { verifyUnsubscribeToken } from "../utils/unsubscribeToken.js";
 import service from "../services/subscriberService.js";
 import articleService from "../services/articleService.js";
 
@@ -114,7 +114,7 @@ class SubscriberController {
         return res.status(400).json({ error: "Token is required" });
       }
 
-      const decoded = jwt.verify(userToken, process.env.JWT_SECRET);
+      const decoded = verifyUnsubscribeToken(userToken);
       const email = decoded.email;
       const response = await service.deleteSubscriberByEmail(email);
 

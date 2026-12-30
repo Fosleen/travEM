@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon server.js",
+    "test": "node --experimental-test-module-mocks --test test/*.test.js",
     "start:my-travel-map-email": "nodemon server.js --my-travel-map-email",
     "migrate:airport-catalog": "node migrations/airportCatalog.js"
   },

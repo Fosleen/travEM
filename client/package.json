@@ -18,7 +18,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-table": "^8.21.3",
     "@vercel/global-config": "^1.5.1",
-    "dompurify": "^3.3.0",
+    "dompurify": "^3.5.3",
     "formik": "^2.4.9",
     "gl-matrix": "^3.4.4",
     "isomorphic-dompurify": "^2.33.0",

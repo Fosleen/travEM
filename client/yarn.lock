@@ -1507,10 +1507,10 @@ balanced-match@^1.0.0:
   resolved "https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz"
   integrity sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==
 
-baseline-browser-mapping@^2.8.25:
-  version "2.8.31"
-  resolved "https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.8.31.tgz"
-  integrity sha512-a28v2eWrrRWPpJSzxc+mKwm0ZtVx/G8SepdQZDArnXYU/XS+IF6mp8aB/4E+hH1tyGCoDo3KlUCdlSxGDsRkAw==
+baseline-browser-mapping@^2.11.46:
+  version "2.11.47"
+  resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.47.tgz#b1ac07fc038700016705aef98a9d65aeacd6a9e6"
+  integrity sha512-DgQO4E9pKdgLSv5X5TutYIdi6tAgKmOPYHSw3QIIrGcJwuLRk6RiPSjiwhX99KLmXpJ8PCwRh4ROJAMedCgIWQ==
 
 bidi-js@^1.0.3:
   version "1.0.3"
@@ -1542,15 +1542,15 @@ braces@^3.0.3:
     fill-range "^7.1.1"
 
 browserslist@^4.24.0:
-  version "4.28.0"
-  resolved "https://registry.npmjs.org/browserslist/-/browserslist-4.28.0.tgz"
-  integrity sha512-tbydkR/CxfMwelN0vwdP/pLkDwyAASZ+VfWm4EOwlB6SWhx1sYnWLqo8N5j0rAzPfzfRaxt0mM/4wPU/Su84RQ==
+  version "4.30.1"
+  resolved "https://registry.yarnpkg.com/browserslist/-/browserslist-4.30.1.tgz#1a603a94b464068408462bb0b65a455485be7584"
+  integrity sha512-HgwQ8fqZzW2wTpHVOL9I2NB+cCNtwqidQvnFWLsGCCJv/un56bk1Wzh2fHJRsqtPxp7r88VqAW4Ktx7cXbvSKg==
   dependencies:
-    baseline-browser-mapping "^2.8.25"
-    caniuse-lite "^1.0.30001754"
-    electron-to-chromium "^1.5.249"
-    node-releases "^2.0.27"
-    update-browserslist-db "^1.1.4"
+    baseline-browser-mapping "^2.11.46"
+    caniuse-lite "^1.0.30001835"
+    electron-to-chromium "^1.5.517"
+    node-releases "^2.0.72"
+    update-browserslist-db "^1.4.1"
 
 bytewise-core@^1.2.2:
   version "1.2.3"
@@ -1598,10 +1598,15 @@ callsites@^3.0.0:
   resolved "https://registry.npmjs.org/callsites/-/callsites-3.1.0.tgz"
   integrity sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==
 
-caniuse-lite@^1.0.30001579, caniuse-lite@^1.0.30001754:
+caniuse-lite@^1.0.30001579:
   version "1.0.30001757"
   resolved "https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001757.tgz"
   integrity sha512-r0nnL/I28Zi/yjk1el6ilj27tKcdjLsNqAOZr0yVjWPrSQyHgKI2INaEWw21bAQSv2LXRt1XuCS/GomNpWOxsQ==
+
+caniuse-lite@^1.0.30001835:
+  version "1.0.30001835"
+  resolved "https://registry.yarnpkg.com/caniuse-lite/-/caniuse-lite-1.0.30001835.tgz#531bb9317d0e57b67c7eb6c8a2b433a63f8f1801"
+  integrity sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==
 
 chalk@^4.0.0:
   version "4.1.2"
@@ -1840,10 +1845,10 @@ earcut@^2.2.4:
   resolved "https://registry.npmjs.org/earcut/-/earcut-2.2.4.tgz"
   integrity sha512-/pjZsA1b4RPHbeWZQn66SWS8nZZWLQQ23oE3Eam7aroEFGEvwKAsJfZ9ytiEMycfzXWpca4FA9QIOehf7PocBQ==
 
-electron-to-chromium@^1.5.249:
-  version "1.5.259"
-  resolved "https://registry.npmjs.org/electron-to-chromium/-/electron-to-chromium-1.5.259.tgz"
-  integrity sha512-I+oLXgpEJzD6Cwuwt1gYjxsDmu/S/Kd41mmLA3O+/uH2pFRO/DvOjUyGozL8j3KeLV6WyZ7ssPwELMsXCcsJAQ==
+electron-to-chromium@^1.5.517:
+  version "1.5.518"
+  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.518.tgz#2140709aa9b29530a2b20ff61cfb14d77054e59f"
+  integrity sha512-cxFDu0L6zmUM+dcVmAk9AbxsRN6rMIoL93bldEG6dgoSWl1SCV/VfZP0eNT49pR0me3F5VsCMak6Ilwd33FlOg==
 
 emoji-regex@^9.2.2:
   version "9.2.2"
@@ -3196,10 +3201,10 @@ node-addon-api@^7.0.0:
   resolved "https://registry.npmjs.org/node-addon-api/-/node-addon-api-7.1.1.tgz"
   integrity sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==
 
-node-releases@^2.0.27:
-  version "2.0.27"
-  resolved "https://registry.npmjs.org/node-releases/-/node-releases-2.0.27.tgz"
-  integrity sha512-nmh3lCkYZ3grZvqcCH+fjmQ7X+H0OeZgP40OierEaAptX4XofMh5kwNbWh7lBduUzCcV/8kZ+NDLCwm2iorIlA==
+node-releases@^2.0.72:
+  version "2.0.72"
+  resolved "https://registry.yarnpkg.com/node-releases/-/node-releases-2.0.72.tgz#9b9a6974ae43e2fe27ca39945cd892ea47e729a3"
+  integrity sha512-DfKVDIpTT6idibqkOHHrgDpjY30KNm2NDr1i4pTFwDxkhS4C+9ydkx0IAV9WVMYc5kBtCsNTgTc2BXPcdRELDw==
 
 object-assign@^4.1.1:
   version "4.1.1"
@@ -4229,10 +4234,10 @@ unrs-resolver@^1.6.2:
     "@unrs/resolver-binding-win32-ia32-msvc" "1.11.1"
     "@unrs/resolver-binding-win32-x64-msvc" "1.11.1"
 
-update-browserslist-db@^1.1.4:
-  version "1.1.4"
-  resolved "https://registry.npmjs.org/update-browserslist-db/-/update-browserslist-db-1.1.4.tgz"
-  integrity sha512-q0SPT4xyU84saUX+tomz1WLkxUbuaJnR1xWt17M7fJtEJigJeWUNGUqrauFXsHnqev9y9JTRGwk13tFBuKby4A==
+update-browserslist-db@^1.4.1:
+  version "1.4.1"
+  resolved "https://registry.yarnpkg.com/update-browserslist-db/-/update-browserslist-db-1.4.1.tgz#fb0e77f353490b26c1b7ed7166bf3a8caffc27eb"
+  integrity sha512-6wmRjs6dnDMdO/Lez70VsBVHFnnKnhH2klppmVds65i3Pf4U93jaxLp789FgG0lJcAdED7bvxPSK5HFDvbMlzQ==
   dependencies:
     escalade "^3.2.0"
     picocolors "^1.1.1"
